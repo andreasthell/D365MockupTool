@@ -7,6 +7,8 @@ import { ElementView } from './ElementView';
 import type { DropPreview } from '../paletteDrag';
 import { REGISTRY } from '../d365/registry';
 import { useT } from '../i18n';
+import { constrain, shapeElement, thin, type DrawStyle, type DrawTool, type Pt, type ShapeKind } from '../draw/model';
+import { DrawShape } from '../draw/DrawShape';
 import type { Selection } from '../selection';
 
 type Props = {
@@ -23,6 +25,15 @@ type Props = {
   onInsertSplit: (imageY: number) => void;
   onResizeSplit: (id: string, height: number) => void;
   onDropFile: (f: File) => void;
+  /** Aktivt ritverktyg (null = markera) */
+  drawTool: DrawTool | null;
+  drawStyle: DrawStyle;
+  onDrawShape: (el: MockElement) => void;
+  onDrawText: (at: Pt) => void;
+  editingId: string | null;
+  onStartEdit: (id: string) => void;
+  onEditText: (id: string, text: string, h: number) => void;
+  onEditDone: (id: string) => void;
 };
 
 /**
@@ -36,6 +47,8 @@ export function CanvasArea(p: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ canvasY: number; imageY: number } | null>(null);
   const [dragOver, setDragOver] = useState(false);
+  // Form som ritas just nu (förhandsvisning)
+  const [draft, setDraft] = useState<MockElement | null>(null);
 
   // Ctrl+scroll zoomar (måste vara icke-passiv för att kunna stoppa webbläsarzoom)
   useEffect(() => {
@@ -89,6 +102,41 @@ export function CanvasArea(p: Props) {
 
   const H = canvasHeight(project);
   const splitMode = p.tool === 'split';
+  const drawMode = !!p.drawTool;
+  const selectMode = !splitMode && !drawMode;
+
+  const startDraw = (e: React.PointerEvent) => {
+    const tool = p.drawTool;
+    if (!tool || e.button !== 0) return;
+    e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    const a = toCanvas(e.clientX, e.clientY);
+    if (tool === 'text') {
+      p.onDrawText(a);
+      return;
+    }
+    const kind = tool as ShapeKind;
+    const pts: Pt[] = [a];
+    let end = a;
+    const build = (shift: boolean) =>
+      kind === 'pen' ? shapeElement(kind, thin(pts), p.drawStyle) : shapeElement(kind, [a, shift ? constrain(kind, a, end) : end], p.drawStyle);
+    const move = (ev: PointerEvent) => {
+      end = toCanvas(ev.clientX, ev.clientY);
+      if (kind === 'pen') pts.push(end);
+      setDraft(build(ev.shiftKey));
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      end = toCanvas(ev.clientX, ev.clientY);
+      if (kind === 'pen') pts.push(end);
+      setDraft(null);
+      const el = build(ev.shiftKey);
+      if (el) p.onDrawShape(el);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
 
   return (
     <div ref={wrapRef} className={'canvas-scroll' + (dragOver ? ' drag-over' : '')} {...dropProps}>
@@ -96,7 +144,7 @@ export function CanvasArea(p: Props) {
         <div
           ref={stageRef}
           id="stage"
-          className={'stage' + (splitMode ? ' split-mode' : '')}
+          className={'stage' + (splitMode ? ' split-mode' : '') + (drawMode ? ' draw-mode' : '')}
           data-testid="stage"
           style={{ width: bg.width, height: H, transform: `scale(${zoom})`, '--s': project.scale, '--d365-accent': project.theme.accent, '--d365-accent-light': `color-mix(in srgb, ${project.theme.accent} 18%, white)` } as React.CSSProperties}
           onMouseMove={(e) => {
@@ -106,13 +154,14 @@ export function CanvasArea(p: Props) {
             setHover(iy === null ? null : { canvasY: cy, imageY: Math.round(iy) });
           }}
           onMouseLeave={() => setHover(null)}
+          onPointerDown={startDraw}
           onMouseDown={(e) => {
             if (e.button !== 0) return;
             if (splitMode) {
               const iy = canvasToImageY(project, toCanvasY(e.clientY));
               if (iy !== null && iy > 0 && iy < bg.height) p.onInsertSplit(Math.round(iy));
               setHover(null);
-            } else if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) {
+            } else if (!drawMode && (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg)) {
               p.onSelect(null);
             }
           }}
@@ -137,7 +186,7 @@ export function CanvasArea(p: Props) {
               width={bg.width}
               zoom={zoom}
               selected={p.selection?.kind === 'split' && s.id === p.selection.id}
-              interactive={!splitMode}
+              interactive={selectMode}
               onSelect={() => p.onSelect({ kind: 'split', id: s.id })}
               onResize={(h) => p.onResizeSplit(s.id, h)}
             />
@@ -149,12 +198,22 @@ export function CanvasArea(p: Props) {
               el={el}
               zoom={zoom}
               selected={p.selection?.kind === 'element' && p.selection.id === el.id}
-              interactive={!splitMode}
+              interactive={selectMode}
               showMarks={project.showMarks !== false}
               onSelect={() => p.onSelect({ kind: 'element', id: el.id })}
               onChange={(patch) => p.onElementChange(el.id, patch)}
+              editing={p.editingId === el.id}
+              onStartEdit={() => p.onStartEdit(el.id)}
+              onEditText={(text, h) => p.onEditText(el.id, text, h)}
+              onEditDone={() => p.onEditDone(el.id)}
             />
           ))}
+
+          {draft && (
+            <div className="el passive" style={{ left: draft.x, top: draft.y, width: draft.w, height: draft.h }}>
+              <DrawShape props={draft.props} w={draft.w} h={draft.h} />
+            </div>
+          )}
 
           {p.dropPreview && <DropGhost pv={p.dropPreview} zoom={zoom} />}
 

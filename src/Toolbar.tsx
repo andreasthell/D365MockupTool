@@ -25,6 +25,10 @@ type Props = {
   onExport: () => void;
   onCopy: () => void;
   busy: boolean;
+  drawOpen: boolean;
+  onToggleDraw: () => void;
+  layersOpen: boolean;
+  onToggleLayers: () => void;
 };
 
 export function Toolbar(p: Props) {
@@ -70,6 +74,24 @@ export function Toolbar(p: Props) {
         <input type="checkbox" data-testid="show-marks" checked={p.showMarks} onChange={(e) => p.onShowMarks(e.target.checked)} />
         {t.marks}
       </label>
+      <button
+        className={p.drawOpen ? 'active' : ''}
+        disabled={!p.hasImage}
+        data-testid="toggle-draw"
+        onClick={p.onToggleDraw}
+        title={tt.draw.buttonTitle}
+      >
+        ✎ {tt.draw.button}
+      </button>
+      <button
+        className={p.layersOpen ? 'active' : ''}
+        disabled={!p.hasImage}
+        data-testid="toggle-layers"
+        onClick={p.onToggleLayers}
+        title={tt.layers.buttonTitle}
+      >
+        ☰ {tt.layers.button}
+      </button>
       <span className="sep" />
       <button onClick={p.onZoomOut} disabled={!p.hasImage} title={t.zoomOut}>
         −

@@ -27,11 +27,13 @@ type SplitFill = { mode: 'row'; srcY?: number } | { mode: 'color'; color: string
 type Element = {
   id: string; type: ElementType; x: number; y: number; w: number; h: number;
   props: Record<string, unknown>; highlight?: boolean; callout?: number;
+  hidden?: boolean;          // dold via lagerlistan: ritas inte och exporteras inte
 };
 type ElementType =
   | 'field' | 'lookup' | 'enum' | 'date' | 'checkbox' | 'toggle'
   | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label'
-  | 'navPane' | 'menuTree' | 'tile';
+  | 'navPane' | 'menuTree' | 'tile'
+  | 'drawShape' | 'drawText';   // ritverktyget (knappen Rita), inte i paletten
 ```
 
 ## Kärnfunktioner (MVP, i denna ordning) – alla klara

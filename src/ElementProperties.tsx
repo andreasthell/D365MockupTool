@@ -64,6 +64,13 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
             />
           </label>
         );
+      case 'color':
+        return (
+          <label className="prop" key={s.key}>
+            <span>{lbl(s)}</span>
+            <input data-prop={s.key} type="color" value={String(v(s.key) ?? '#000000')} onChange={(e) => onProp(s.key, e.target.value)} />
+          </label>
+        );
       case 'select':
         return (
           <label className="prop" key={s.key}>

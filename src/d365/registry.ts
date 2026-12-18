@@ -17,6 +17,8 @@ import { Label } from './Label';
 import { NavPane } from './NavPane';
 import { MenuTree } from './MenuTree';
 import { Tile } from './Tile';
+import { DrawShape } from '../draw/DrawShape';
+import { DrawText } from '../draw/DrawText';
 
 /** Beskrivning av en redigerbar egenskap i egenskapspanelen. */
 /** `label`, `hint` och alternativens text är nycklar i språkfilerna (src/i18n). */
@@ -25,7 +27,8 @@ export type PropSpec =
   | { key: string; label: PropLabel; kind: 'textarea'; rows?: number; hint?: HintKey }
   | { key: string; label: PropLabel; kind: 'bool' }
   | { key: string; label: PropLabel; kind: 'number'; min?: number; max?: number }
-  | { key: string; label: PropLabel; kind: 'select'; options: [string, OptionKey][] };
+  | { key: string; label: PropLabel; kind: 'select'; options: [string, OptionKey][] }
+  | { key: string; label: PropLabel; kind: 'color' };
 
 export type ComponentDef = {
   Component: ComponentType<D365Props>;
@@ -162,6 +165,26 @@ export const REGISTRY: Record<ElementType, ComponentDef> = {
         ],
       },
       { key: 'focused', label: 'focused', kind: 'bool' },
+    ],
+  },
+  drawShape: {
+    Component: DrawShape, size: { w: 120, h: 80 },
+    defaults: { kind: 'rect', color: '#d13438', width: 4, fill: 'none' },
+    specs: [
+      { key: 'color', label: 'color', kind: 'color' },
+      { key: 'width', label: 'lineWidth', kind: 'number', min: 1, max: 40 },
+      { key: 'fill', label: 'shapeFill', kind: 'select', options: [['none', 'none'], ['tint', 'tint'], ['solid', 'solid']] },
+    ],
+  },
+  drawText: {
+    Component: DrawText, size: { w: 220, h: 30 },
+    defaults: { text: '', color: '#d13438', size: 16, bold: false, bg: 'none' },
+    specs: [
+      { key: 'text', label: 'text', kind: 'textarea', rows: 3 },
+      { key: 'color', label: 'color', kind: 'color' },
+      { key: 'size', label: 'fontSize', kind: 'number', min: 6, max: 120 },
+      { key: 'bold', label: 'bold', kind: 'bool' },
+      { key: 'bg', label: 'background', kind: 'select', options: [['none', 'none'], ['white', 'white'], ['yellow', 'yellow']] },
     ],
   },
   label: {
