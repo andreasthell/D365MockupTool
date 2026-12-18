@@ -1,0 +1,14 @@
+/* D365-tema. Värdena är preliminära – justeras mot skärmdumparna i docs/reference/. */
+:root {
+  --d365-font: 'Segoe UI', 'Segoe UI Web (West European)', system-ui, sans-serif;
+  --d365-accent: #0f6cbd;
+  --d365-accent-light: #deecf9;
+  --d365-bg: #f8f8f8;          /* formulärbakgrund – används även för split-glapp */
+  --d365-surface: #ffffff;
+  --d365-text: #323130;
+  --d365-text-secondary: #605e5c;
+  --d365-border: #8a8886;
+  --d365-divider: #edebe9;
+  --d365-required: #a4262c;
+  --d365-scale: 1;              /* sätts från Project.scale */
+}

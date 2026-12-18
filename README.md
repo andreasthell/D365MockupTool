@@ -1,1 +1,31 @@
-# D365MockupTool
+# D365 Mockup Tool
+
+Webbverktyg för att skapa mockups av Dynamics 365 Finance & Operations-formulär till FDD:er.
+Klistra in skärmdump → infoga utrymme → lägg till D365-lika komponenter → exportera PNG.
+
+Allt körs i webbläsaren – inget skickas någonstans.
+
+## Utveckling
+
+```bash
+npm install
+npm run dev
+```
+
+## Publicering
+
+Push till `main` bygger och publicerar via GitHub Actions till
+https://andreasthell.github.io/D365MockupTool/
+
+Kräver en gång: **Settings → Pages → Source: GitHub Actions**.
+
+## Struktur
+
+| Sökväg | Innehåll |
+|---|---|
+| `CLAUDE.md` | Projektinstruktioner (syfte, datamodell, MVP-ordning) |
+| `docs/reference/` | Referensskärmdumpar från D365 vid 100 % skalning |
+| `src/model/` | Datamodell (`Project`, `Split`, `MockElement`) |
+| `src/canvas/` | Canvas: bakgrund, splits, element |
+| `src/d365/` | D365-komponenter, en fil per komponent |
+| `src/styles/` | Tema (CSS-variabler) och verktygets UI |

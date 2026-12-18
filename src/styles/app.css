@@ -1,0 +1,14 @@
+/* Verktygets eget gränssnitt (inte D365-komponenterna). */
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body { font-family: system-ui, sans-serif; font-size: 13px; color: #222; background: #e9e9e9; }
+
+.app { display: grid; grid-template-rows: 40px 1fr; grid-template-columns: 200px 1fr 260px; height: 100%; }
+.toolbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2b2b2b; color: #fff; }
+.toolbar h1 { font-size: 14px; font-weight: 600; margin: 0 16px 0 0; }
+.palette, .properties { background: #fafafa; padding: 12px; overflow: auto; }
+.palette { border-right: 1px solid #ddd; }
+.properties { border-left: 1px solid #ddd; }
+.panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 0 0 8px; }
+.canvas-area { overflow: auto; display: flex; align-items: center; justify-content: center; }
+.placeholder { color: #888; text-align: center; max-width: 360px; line-height: 1.5; }

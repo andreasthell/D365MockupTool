@@ -1,0 +1,60 @@
+# D365 Mockup – projektinstruktioner
+
+## Syfte
+Webbverktyg för att skapa mockups av Dynamics 365 Finance & Operations-formulär till FDD:er.
+Arbetsflöde: klistra in skärmdump → infoga utrymme → lägg till D365-lika komponenter → exportera PNG.
+
+## Stack
+- Vite + React + TypeScript, ingen backend
+- Ren CSS (CSS-variabler för tema), ingen UI-ramverk som drar åt "fel" utseende
+- Export: `html-to-image` (PNG)
+- Hosting: GitHub Pages via GitHub Actions (`vite.config.ts` → `base: '/<repo-namn>/'`)
+- Persistens: projekt som JSON (spara/öppna fil) + autosave i localStorage (try/catch)
+
+## Datamodell (utgångspunkt)
+```ts
+type Project = {
+  version: 1;
+  background: { dataUrl: string; width: number; height: number } | null;
+  scale: number;            // 1, 1.25, 1.5 – matchar skärmdumpens Windows-skalning
+  theme: { accent: string };
+  splits: Split[];          // infogade glapp i bakgrundsbilden
+  elements: Element[];      // komponenter, absolut positionerade i canvas-koordinater
+};
+type Split = { id: string; y: number; height: number };  // ev. senare även x/width (vertikalt)
+type Element = {
+  id: string; type: ElementType; x: number; y: number; w: number; h: number;
+  props: Record<string, unknown>; highlight?: boolean; callout?: number;
+};
+type ElementType =
+  | 'field' | 'lookup' | 'enum' | 'date' | 'checkbox' | 'toggle'
+  | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label';
+```
+
+## Kärnfunktioner (MVP, i denna ordning)
+1. Canvas: klistra in bild (Ctrl+V) eller dra in fil; zoom
+2. Split: klicka på y-position → bakgrunden ritas i segment med tomt glapp (fyll med D365:s bakgrundsfärg, inte transparent). Glapp ska kunna justeras/tas bort. Element under splitten flyttas med.
+3. Komponentpalett + dra-och-släpp, flytta, ändra storlek, snap mot 4 px-rutnät
+4. Egenskapspanel per typ (etikett, värde, obligatorisk, kolumner+rader för grid, osv.)
+5. Markering: röd ram och/eller numrerade callouts på nya element (av/på vid export)
+6. Export PNG i full upplösning; spara/öppna JSON
+7. Ångra/gör om
+
+## Visuell fidelity
+- Typsnitt: Segoe UI (fallback: "Segoe UI", system-ui). Etiketter ~12px, värden ~13–14px vid scale 1.
+- Fältrad: etikett ovanför input, input-höjd ~32px, tunn grå underkant/ram.
+- Lookup: input + liten pil till höger. Obligatoriskt: röd markering enligt D365.
+- FastTab: rubrikrad med chevron, titel, sammanfattningsfält i grått till höger, tunn avdelare.
+- Grid: rubrikrad med sorteringsbara kolumnnamn, kryssrutekolumn, markerad rad i ljus accentfärg.
+- Alla mått multipliceras med `scale`.
+- Lägg komponentstilar i `src/d365/` – en fil per komponent, så de går att finjustera mot verkliga skärmdumpar.
+
+## Senare (ej MVP)
+- Vertikala splits
+- Generera mockup från formulär-XML (AOT/metadata: FormDesign → grupper, fält, grids)
+- Generera från textbeskrivning
+- Flera sidor/skärmar per projekt
+
+## Konventioner
+- Svenska i UI är OK men komponenttexter matas in av användaren (oftast engelska D365-etiketter)
+- Inga externa anrop vid körning; allt ska fungera offline efter laddning
