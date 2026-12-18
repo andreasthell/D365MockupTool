@@ -14,6 +14,9 @@ import { Grid } from './Grid';
 import { ActionButton } from './ActionButton';
 import { Tab } from './Tab';
 import { Label } from './Label';
+import { NavPane } from './NavPane';
+import { MenuTree } from './MenuTree';
+import { Tile } from './Tile';
 
 /** Beskrivning av en redigerbar egenskap i egenskapspanelen. */
 /** `label`, `hint` och alternativens text är nycklar i språkfilerna (src/i18n). */
@@ -131,6 +134,36 @@ export const REGISTRY: Record<ElementType, ComponentDef> = {
       { key: 'active', label: 'active', kind: 'bool' },
     ],
   },
+  navPane: {
+    Component: NavPane, size: { w: 254, h: 368 },
+    defaults: {
+      items: '[home] Home\n+ [star] Favorites\n+ [clock] Recent\n+ [workspace] Workspaces\n- [modules] Modules\n  Accounts payable\n  Accounts receivable\n  General ledger\n  Inventory management',
+    },
+    specs: [{ key: 'items', label: 'items', kind: 'textarea', rows: 9, hint: 'navItems' }],
+  },
+  menuTree: {
+    Component: MenuTree, size: { w: 420, h: 252 },
+    defaults: {
+      items: '- Workspaces\n  [workspace] System administration\n  [workspace] Data management\n+ Users\n+ Security\n- Setup\n  License configuration\n  System parameters',
+    },
+    specs: [{ key: 'items', label: 'items', kind: 'textarea', rows: 9, hint: 'menuItems' }],
+  },
+  tile: {
+    Component: Tile, size: { w: 120, h: 120 },
+    defaults: { text: 'Tile', icon: 'gear' },
+    specs: [
+      { key: 'text', label: 'text', kind: 'textarea', rows: 2 },
+      {
+        key: 'icon', label: 'icon', kind: 'select',
+        options: [
+          ['none', 'none'], ['download', 'download'], ['upload', 'upload'], ['copy', 'copy'], ['gear', 'gear'], ['list', 'list'],
+          ['key', 'key'], ['share', 'share'], ['refresh', 'refresh'], ['delete', 'delete'], ['add', 'add'], ['edit', 'edit'],
+          ['search', 'search'], ['save', 'save'], ['workspace', 'workspace'],
+        ],
+      },
+      { key: 'focused', label: 'focused', kind: 'bool' },
+    ],
+  },
   label: {
     Component: Label, size: { w: 160, h: 20 },
     defaults: { text: 'Text', size: 14, color: 'text' },
@@ -146,5 +179,5 @@ export const REGISTRY: Record<ElementType, ComponentDef> = {
 /** Ordning i paletten. */
 export const PALETTE: ElementType[] = [
   'field', 'lookup', 'enum', 'date', 'checkbox', 'toggle',
-  'fieldGroup', 'fastTab', 'grid', 'actionButton', 'tab', 'label',
+  'fieldGroup', 'fastTab', 'grid', 'actionButton', 'tab', 'tile', 'menuTree', 'navPane', 'label',
 ];

@@ -16,6 +16,8 @@ const PREVIEW: Partial<Record<ElementType, Props>> = {
 const PREVIEW_SIZE: Partial<Record<ElementType, { w: number; h: number }>> = {
   fastTab: { w: 280, h: 44 },
   grid: { w: 280, h: 140 },
+  navPane: { w: 254, h: 128 },
+  menuTree: { w: 300, h: 140 },
 };
 const THUMB_W = 196;
 const MAX_K = 0.8;

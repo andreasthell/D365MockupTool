@@ -99,6 +99,9 @@ export const sv = {
     actionButton: 'Knapp (action pane)',
     tab: 'Flik (action pane)',
     label: 'Text',
+    navPane: 'Navigeringsfönster',
+    menuTree: 'Menylänkar',
+    tile: 'Tile',
   } satisfies Record<ElementType, string>,
   /** Etiketter i egenskapspanelen, per nyckel i registry */
   props: {
@@ -134,11 +137,15 @@ export const sv = {
     size: 'Storlek (px vid 100 %)',
     bold: 'Fet',
     color: 'Färg',
+    items: 'Poster',
+    focused: 'Fokuserad (vit innerram)',
   },
   hints: {
     summary: 'Separera med |. Inled med * för länkfärg, t.ex. *ea | *ALL | 0.00',
     columns: 'En per rad. Namn:bredd, lägg till :# för högerjusterat.',
     rows: 'En per rad, celler separerade med | (eller klistra in från Excel).',
+    navItems: 'En per rad. [ikon] först: home, star, clock, workspace, modules. "+ " = kan fällas ut, "- " = utfälld. Två mellanslag = underpunkt.',
+    menuItems: 'En per rad. "+ Grupp" = hopfälld, "- Grupp" = utfälld, övriga rader blir länkar. Två mellanslag per nivå. [workspace] ger ikon.',
   },
   options: {
     none: 'Ingen',
@@ -151,6 +158,14 @@ export const sv = {
     text: 'Text',
     secondary: 'Grå (etikett)',
     link: 'Länk',
+    download: 'Ladda ned',
+    upload: 'Ladda upp',
+    copy: 'Kopiera',
+    gear: 'Kugghjul',
+    list: 'Lista',
+    key: 'Nyckel',
+    share: 'Dela',
+    workspace: 'Arbetsyta',
   },
 };
 

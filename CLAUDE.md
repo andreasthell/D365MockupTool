@@ -30,7 +30,8 @@ type Element = {
 };
 type ElementType =
   | 'field' | 'lookup' | 'enum' | 'date' | 'checkbox' | 'toggle'
-  | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label';
+  | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label'
+  | 'navPane' | 'menuTree' | 'tile';
 ```
 
 ## Kärnfunktioner (MVP, i denna ordning) – alla klara
