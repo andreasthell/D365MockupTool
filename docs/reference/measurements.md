@@ -44,6 +44,8 @@ genom att renderas bredvid utsnitt ur referenserna (avvikelse ≤ 1 px vid 125 %
 | Titel | – | 15 px semibold, 10 px från kortkant |
 | Chevronknapp | 32 × 37 px | 26 × 30 px, ram `#bebbb8` |
 | Avstånd mellan kort | 8 px | ~6 px (skugga emellan) |
+| Kortets hörnradie | ~10 px | 8 px |
+| Kortskugga | 5–7 px runt om, mörkast nedtill | `0 0 2px rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.08)` |
 
 ## Grid
 | Mått | 125 % | 100 % |

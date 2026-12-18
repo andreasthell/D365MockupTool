@@ -1,8 +1,9 @@
 .d365-fasttab {
   position: absolute; inset: 0;
   background: var(--d365-surface);
-  box-shadow: var(--d365-card-shadow);
-  border-radius: calc(2px * var(--s));
+  /* Uppmätt mot referensbilderna: hörnradie ~10 px vid 125 %, mjuk skugga 5–7 px runt om */
+  box-shadow: 0 0 calc(2px * var(--s)) rgba(0, 0, 0, 0.16), 0 calc(2px * var(--s)) calc(4px * var(--s)) rgba(0, 0, 0, 0.08);
+  border-radius: calc(8px * var(--s));
   overflow: hidden;
 }
 .d365-fasttab .hdr {
