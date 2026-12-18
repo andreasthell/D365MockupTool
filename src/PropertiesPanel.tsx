@@ -11,6 +11,7 @@ type Props = {
   onReorder: (id: string, where: 'front' | 'back') => void;
   onRemoveElement: (id: string) => void;
   onAccent: (c: string) => void;
+  scaleSource: 'dpi' | 'topbar' | 'screen' | 'manual' | null;
   autosaveOk: boolean;
   onScale: (s: number) => void;
   onResizeSplit: (id: string, h: number) => void;
@@ -120,6 +121,17 @@ export function PropertiesPanel(p: Props) {
                     </option>
                   ))}
                 </select>
+                {p.scaleSource && p.scaleSource !== 'manual' && (
+                  <span className={'prop-hint' + (p.scaleSource === 'screen' ? ' warn' : '')}>
+                    {p.scaleSource === 'dpi' && 'Avläst från bildens DPI.'}
+                    {p.scaleSource === 'topbar' && 'Avläst från höjden på D365:s topprad.'}
+                    {p.scaleSource === 'screen' &&
+                      'Antagen från din skärms skalning – kontrollera att en ny komponent blir lika stor som motsvarande i bilden.'}
+                  </span>
+                )}
+                {project.elements.length > 0 && (
+                  <span className="prop-hint">Ändrad skalning påverkar nya komponenters storlek och alla komponenters text och mått.</span>
+                )}
               </label>
               <label className="prop">
                 <span>Temafärg (accent)</span>

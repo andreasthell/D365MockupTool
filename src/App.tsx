@@ -9,7 +9,7 @@ import { loadAutosave, saveAutosave } from './model/storage';
 import { addElement, createElement, duplicateElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
 import { Palette } from './Palette';
 import type { Selection } from './selection';
-import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor } from './canvas/image';
+import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor, type ScaleSource } from './canvas/image';
 
 const DEFAULT_GAP = 120;
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2, 3];
@@ -25,6 +25,7 @@ export function App() {
   const [zoom, setZoom] = useState(1);
   const [autosaveOk, setAutosaveOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [scaleSource, setScaleSource] = useState<ScaleSource | 'manual' | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
 
   // Ladda bildelementet när bakgrunden byts
@@ -57,11 +58,12 @@ export function App() {
     async (blob: Blob) => {
       try {
         setError(null);
-        const { background, scale } = await readImageBlob(blob);
+        const { background, scale, source } = await readImageBlob(blob);
         if (project.background && (project.splits.length || project.elements.length)) {
           if (!confirm('Ersätta bakgrunden? Glapp och element tas bort.')) return;
         }
-        setProject((p) => ({ ...p, background, scale: scale ?? p.scale, splits: [], elements: [] }));
+        setProject((p) => ({ ...p, background, scale, splits: [], elements: [] }));
+        setScaleSource(source);
         setSelection(null);
         setZoom(fitZoom(background.width));
       } catch {
@@ -215,7 +217,16 @@ export function App() {
         }}
         onAccent={(accent) => setProject((p) => ({ ...p, theme: { ...p.theme, accent } }))}
         autosaveOk={autosaveOk}
-        onScale={(scale) => setProject((p) => ({ ...p, scale }))}
+        onScale={(scale) => {
+          // Komponenternas mått skalas med; positionerna (i bildens pixlar) står kvar
+          setProject((p) => {
+            const k = scale / p.scale;
+            const sz = (v: number) => Math.max(4, Math.round((v * k) / 4) * 4);
+            return { ...p, scale, elements: p.elements.map((e) => ({ ...e, w: sz(e.w), h: sz(e.h) })) };
+          });
+          setScaleSource('manual');
+        }}
+        scaleSource={scaleSource}
         onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h))}
         onFill={(id, fill) => setProject((p) => setSplitFill(p, id, fill))}
         quietRow={(y) => (img ? findQuietRow(img, y) : y - 1)}

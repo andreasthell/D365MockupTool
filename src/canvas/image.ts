@@ -42,14 +42,68 @@ export const loadImageElement = (src: string) =>
     img.src = src;
   });
 
-/** Läs en bildfil/klippbordsbild till bakgrund + ev. upptäckt skalning. */
-export const readImageBlob = async (blob: Blob): Promise<{ background: Background; scale: number | null }> => {
+const SCALES = [1, 1.25, 1.5, 1.75, 2];
+const toScale = (v: number) => {
+  const s = Math.round(v * 4) / 4;
+  return SCALES.includes(s) ? s : null;
+};
+
+/** D365:s mörka topprad är 48 px hög vid 100 %. */
+const D365_TOPBAR = 48;
+
+/**
+ * Mät höjden på D365:s mörka topprad (om skärmdumpen börjar med den) och räkna ut skalningen.
+ * Tittar på många kolumner och tar den vanligaste höjden, så att text och ikoner i raden inte stör.
+ */
+export const detectScaleFromTopBar = (img: HTMLImageElement): number | null => {
+  const w = img.naturalWidth;
+  const h = Math.min(img.naturalHeight, 140);
+  if (w < 200 || h < 40) return null;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const lum = (x: number, y: number) => {
+    const i = (y * w + x) * 4;
+    return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  };
+  const counts = new Map<number, number>();
+  let samples = 0;
+  for (let x = 4; x < w; x += 7) {
+    if (lum(x, 4) > 70) continue; // ingen mörk rad här
+    samples++;
+    for (let y = 5; y < h; y++) {
+      if (lum(x, y) > 200) {
+        // ljust direkt under: kolla att det inte bara är en ikon (kräver ljust även 4 px ned)
+        if (y + 4 < h && lum(x, y + 4) > 200) counts.set(y, (counts.get(y) ?? 0) + 1);
+        break;
+      }
+    }
+  }
+  if (samples < 20) return null;
+  const [height, n] = [...counts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+  if (n < samples * 0.5) return null;
+  return toScale(height / D365_TOPBAR);
+};
+
+export type ScaleSource = 'dpi' | 'topbar' | 'screen';
+
+/** Läs en bildfil/klippbordsbild till bakgrund + skalning (bildens DPI → D365-topprad → skärmens skalning). */
+export const readImageBlob = async (
+  blob: Blob,
+): Promise<{ background: Background; scale: number; source: ScaleSource }> => {
   const [dataUrl, buf] = await Promise.all([readAsDataUrl(blob), blob.arrayBuffer()]);
   const img = await loadImageElement(dataUrl);
-  return {
-    background: { dataUrl, width: img.naturalWidth, height: img.naturalHeight },
-    scale: detectScaleFromPng(buf),
-  };
+  const background = { dataUrl, width: img.naturalWidth, height: img.naturalHeight };
+  const dpi = detectScaleFromPng(buf);
+  if (dpi) return { background, scale: dpi, source: 'dpi' };
+  const bar = detectScaleFromTopBar(img);
+  if (bar) return { background, scale: bar, source: 'topbar' };
+  // Skärmdump tagen på samma skärm: webbläsarens pixelkvot = Windows-skalning (vid 100 % webbläsarzoom)
+  return { background, scale: toScale(window.devicePixelRatio || 1) ?? 1, source: 'screen' };
 };
 
 /** Vanligaste färgen i en bildrad – standardfärg för enfärgade glapp. */
