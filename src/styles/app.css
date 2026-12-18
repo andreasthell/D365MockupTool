@@ -15,7 +15,7 @@ body { font-family: system-ui, sans-serif; font-size: 13px; color: #222; backgro
 .toolbar .zoom-label { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
 
 .palette, .properties { background: #fafafa; padding: 12px; overflow: auto; }
-.palette { border-right: 1px solid #ddd; }
+.palette { border-right: 1px solid #ddd; overflow-x: hidden; }
 .properties { border-left: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
 .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 0; }
 .muted, .hint { color: #888; margin: 0; line-height: 1.45; }
@@ -73,7 +73,7 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .palette-list { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .palette-list button { width: 100%; text-align: left; font: inherit; padding: 5px 8px 7px; background: #fff; border: 1px solid #ddd; border-radius: 4px; cursor: grab; display: flex; flex-direction: column; gap: 4px; }
 .pal-name { font-size: 11px; color: #666; }
-.pal-thumb { position: relative; display: block; width: 196px; overflow: hidden; pointer-events: none; }
+.pal-thumb { position: relative; display: block; max-width: 100%; overflow: hidden; pointer-events: none; }
 .pal-thumb-inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; display: block; --s: 1; }
 .palette-list button:hover:not(:disabled) { border-color: #0f6cbd; background: #f3f8fd; }
 .palette-list button:disabled { opacity: .5; cursor: default; }
@@ -88,7 +88,7 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .btn-row button, button.plain { font: inherit; padding: 4px 10px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
 .btn-row button:hover, button.plain:hover { border-color: #0f6cbd; }
 
-/* Markering i FDD: röd ram och numrerad callout (ingår i export) */
+/* Markering: röd ram och numrerad callout (ingår i export) */
 .mark-frame { position: absolute; inset: calc(-4px * var(--s)); border: calc(2px * var(--s)) solid #d13438; border-radius: calc(3px * var(--s)); pointer-events: none; z-index: 3; }
 .mark-callout {
   position: absolute; right: calc(-16px * var(--s)); top: calc(-16px * var(--s)); z-index: 4;
@@ -122,3 +122,56 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 }
 .palette-list button.dragging { border-color: #0f6cbd; background: #e8f1fb; }
 body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
+
+/* Ritverktyg */
+.stage.draw-mode { cursor: crosshair; }
+.el.editing { pointer-events: auto; cursor: text; outline: 1px dashed #0f6cbd; }
+.draw-text-edit { border: none; outline: none; resize: none; margin: 0; }
+.drawbar {
+  position: absolute; top: 10px; left: 12px; z-index: 30;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 2px; max-width: calc(100% - 290px); width: max-content;
+  background: #fff; border: 1px solid #d1d1d1; border-radius: 6px; padding: 4px 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 12px;
+}
+.drawbar button {
+  width: 30px; height: 30px; padding: 4px; display: flex; align-items: center; justify-content: center;
+  background: none; border: 1px solid transparent; border-radius: 4px; color: #242424; cursor: pointer;
+}
+.drawbar button svg { width: 20px; height: 20px; }
+.drawbar button:hover { background: #f0f0f0; }
+.drawbar button.on { background: #e8f1fb; border-color: #0f6cbd; color: #0f6cbd; }
+.drawbar .swatch { width: 24px; padding: 3px; }
+.drawbar .swatch span { display: block; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.drawbar .custom-color { display: flex; align-items: center; }
+.drawbar .custom-color input { width: 24px; height: 24px; padding: 0; border: none; background: none; cursor: pointer; }
+.drawbar .sep { width: 1px; height: 22px; background: #e0e0e0; margin: 0 4px; }
+.drawbar .close { font-size: 18px; line-height: 1; }
+.drawbar-hint { flex-basis: 100%; color: #707070; font-size: 11px; padding: 2px 4px 0; }
+
+/* Lagerlista */
+.layers {
+  position: absolute; top: 10px; right: 14px; z-index: 29; width: 250px; max-height: calc(100% - 30px);
+  display: flex; flex-direction: column;
+  background: #fff; border: 1px solid #d1d1d1; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.16); font-size: 12px;
+}
+.layers-head { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px 10px; border-bottom: 1px solid #eee; }
+.layers-head .count { color: #707070; background: #f0f0f0; border-radius: 8px; padding: 0 6px; }
+.layers-head .close { margin-left: auto; font-size: 16px; line-height: 1; padding: 0 4px; }
+.layers ul { list-style: none; margin: 0; padding: 4px; overflow: auto; }
+.layers li { display: flex; align-items: center; gap: 2px; border-radius: 4px; }
+.layers li:hover { background: #f5f5f5; }
+.layers li.sel { background: #e8f1fb; }
+.layers li.off .name { opacity: .45; }
+.layers li button { background: none; border: none; cursor: pointer; color: #242424; font: inherit; border-radius: 3px; }
+.layers li button:disabled { opacity: .25; cursor: default; }
+.layers .eye { width: 24px; height: 24px; padding: 4px; flex: none; }
+.layers .eye svg { width: 16px; height: 16px; }
+.layers .name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; text-align: left; padding: 4px 2px; }
+.layers .name .type { flex: none; font-weight: 600; }
+.layers .name .snip { min-width: 0; color: #616161; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layers .name .callout-no { flex: none; margin-left: auto; background: #d13438; color: #fff; border-radius: 8px; padding: 0 5px; font-size: 11px; }
+.layers .mv { width: 20px; height: 22px; padding: 0; flex: none; }
+.layers .muted, .layers .hint { margin: 6px 10px 8px; }
+.el.hidden-el > :not(.handle) { opacity: .25; }
+.el.hidden-el { outline-style: dashed !important; }
+.stage.exporting .hidden-el { display: none !important; }

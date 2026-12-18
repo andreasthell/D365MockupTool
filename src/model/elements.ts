@@ -46,3 +46,13 @@ export const reorderElement = (p: Project, id: string, where: 'front' | 'back'):
   const rest = p.elements.filter((x) => x.id !== id);
   return { ...p, elements: where === 'front' ? [...rest, e] : [e, ...rest] };
 };
+
+/** Flytta element ett steg framåt (+1) eller bakåt (−1) i ritordningen. */
+export const moveElement = (p: Project, id: string, dir: 1 | -1): Project => {
+  const i = p.elements.findIndex((x) => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= p.elements.length) return p;
+  const els = [...p.elements];
+  [els[i], els[j]] = [els[j], els[i]];
+  return { ...p, elements: els };
+};

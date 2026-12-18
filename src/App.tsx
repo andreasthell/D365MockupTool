@@ -9,7 +9,10 @@ import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from '.
 import { copyPng, download, renderPng, stamp } from './export';
 import { canvasHeight } from './model/project';
 import { useHistory } from './model/history';
-import { addElement, createElement, duplicateElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
+import { addElement, createElement, duplicateElement, moveElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
+import { DrawBar } from './draw/DrawBar';
+import { DEFAULT_STYLE, textElement, type DrawStyle, type DrawTool } from './draw/model';
+import { LayersPanel } from './LayersPanel';
 import { Palette } from './Palette';
 import { useT } from './i18n';
 import { FloatingGhost, usePaletteDrag } from './paletteDrag';
@@ -39,6 +42,20 @@ export function App() {
   const [busy, setBusy] = useState(false);
   const [scaleSource, setScaleSource] = useState<ScaleSource | 'manual' | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
+  // Ritverktyg (visas med knappen Rita) och lagerlista
+  const [drawOpen, setDrawOpen] = useState(false);
+  const [drawTool, setDrawTool] = useState<DrawTool | null>(null);
+  const [drawStyle, setDrawStyle] = useState<DrawStyle>(DEFAULT_STYLE);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [layersOpen, setLayersOpen] = useState(() => localStorage.getItem('d365mock.layers') === '1');
+  useEffect(() => {
+    try {
+      localStorage.setItem('d365mock.layers', layersOpen ? '1' : '0');
+    } catch {
+      /* ignorera */
+    }
+  }, [layersOpen]);
+  const activeDraw = tool === 'select' && drawOpen ? drawTool : null;
 
   // Ladda bildelementet när bakgrunden byts
   const dataUrl = project.background?.dataUrl;
@@ -129,6 +146,7 @@ export function App() {
       }
       if (e.key === 'Escape') {
         setTool('select');
+        setDrawTool(null);
         setSelection(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) {
         e.preventDefault();
@@ -258,6 +276,14 @@ export function App() {
         onExport={() => void exportImage('download')}
         onCopy={() => void exportImage('copy')}
         busy={busy}
+        drawOpen={drawOpen}
+        onToggleDraw={() => {
+          setDrawOpen((o) => !o);
+          setDrawTool(null);
+          setTool('select');
+        }}
+        layersOpen={layersOpen}
+        onToggleLayers={() => setLayersOpen((o) => !o)}
         onNew={() => {
           if (project.background && !confirm(t.msg.newConfirm)) return;
           setProject(emptyProject());
@@ -287,7 +313,71 @@ export function App() {
           onInsertSplit={onInsertSplit}
           onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
           onDropFile={(f) => void loadBlob(f)}
+          drawTool={activeDraw}
+          drawStyle={drawStyle}
+          onDrawShape={(el) => {
+            setProject((p) => addElement(p, el));
+            setSelection({ kind: 'element', id: el.id });
+          }}
+          onDrawText={(at) => {
+            const el = textElement(at, drawStyle, project.scale);
+            setProject((p) => addElement(p, el), `text:${el.id}`);
+            setSelection({ kind: 'element', id: el.id });
+            setEditingId(el.id);
+          }}
+          editingId={editingId}
+          onStartEdit={(id) => setEditingId(id)}
+          onEditText={(id, text, h) =>
+            setProject((p) => {
+              const el = p.elements.find((x) => x.id === id);
+              return el ? updateElement(p, id, { h: Math.round(h), props: { ...el.props, text } }) : p;
+            }, `text:${id}`)
+          }
+          onEditDone={(id) => {
+            setEditingId(null);
+            // Tom text tas bort direkt (slås ihop med skapandet i ångra-historiken)
+            setProject((p) => {
+              const el = p.elements.find((x) => x.id === id);
+              return el && !String(el.props.text ?? '').trim() ? removeElement(p, id) : p;
+            }, `text:${id}`);
+          }}
         />
+        {drawOpen && project.background && (
+          <DrawBar
+            tool={drawTool}
+            onTool={(k) => {
+              setDrawTool(k);
+              setTool('select');
+            }}
+            style={drawStyle}
+            onStyle={setDrawStyle}
+            onClose={() => {
+              setDrawOpen(false);
+              setDrawTool(null);
+            }}
+          />
+        )}
+        {layersOpen && project.background && (
+          <LayersPanel
+            elements={project.elements}
+            selection={selection}
+            onSelect={(id) => {
+              setSelection({ kind: 'element', id });
+              setDrawTool(null);
+              requestAnimationFrame(() =>
+                document.querySelector(`[data-el-id="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }),
+              );
+            }}
+            onToggleHidden={(id) =>
+              setProject((p) => {
+                const el = p.elements.find((x) => x.id === id);
+                return el ? updateElement(p, id, { hidden: !el.hidden || undefined }) : p;
+              })
+            }
+            onMove={(id, dir) => setProject((p) => moveElement(p, id, dir))}
+            onClose={() => setLayersOpen(false)}
+          />
+        )}
         {error && (
           <div className="toast" role="alert" onClick={() => setError(null)}>
             {error}

@@ -15,7 +15,10 @@ export type ElementType =
   | 'label'
   | 'navPane'
   | 'menuTree'
-  | 'tile';
+  | 'tile'
+  /** Ritverktyget (inte i paletten) */
+  | 'drawShape'
+  | 'drawText';
 
 /**
  * Hur ett glapp fylls:
@@ -42,6 +45,8 @@ export type MockElement = {
   props: Record<string, unknown>;
   highlight?: boolean;
   callout?: number;
+  /** Dold: visas inte på canvasen och kommer inte med i exporten */
+  hidden?: boolean;
 };
 
 export type Background = { dataUrl: string; width: number; height: number };
