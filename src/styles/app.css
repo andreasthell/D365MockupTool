@@ -111,3 +111,13 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .toolbar button.primary:hover:not(:disabled) { background: #115ea3; }
 .toolbar label.tb-check { display: flex; align-items: center; gap: 5px; cursor: pointer; }
 .toast.ok { background: #107c10; }
+
+/* Drag från paletten: förhandsvisning i verklig storlek där komponenten hamnar */
+.drag-ghost { position: absolute; z-index: 20; opacity: .75; pointer-events: none; outline: 1px dashed #0f6cbd; outline-offset: 1px; }
+.drag-ghost.floating { position: fixed; transform-origin: 0 0; opacity: .6; z-index: 1000; font-family: var(--d365-font); }
+.drag-ghost-pos {
+  position: absolute; left: 0; top: 100%; margin-top: 4px; transform-origin: 0 0; white-space: nowrap;
+  font: 11px/1.4 system-ui, sans-serif; color: #fff; background: #0f6cbd; padding: 1px 5px; border-radius: 3px;
+}
+.palette-list button.dragging { border-color: #0f6cbd; background: #e8f1fb; }
+body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }

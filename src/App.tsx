@@ -11,6 +11,7 @@ import { canvasHeight } from './model/project';
 import { useHistory } from './model/history';
 import { addElement, createElement, duplicateElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
 import { Palette } from './Palette';
+import { FloatingGhost, usePaletteDrag } from './paletteDrag';
 import type { Selection } from './selection';
 import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor, type ScaleSource } from './canvas/image';
 
@@ -176,10 +177,14 @@ export function App() {
       py = sc ? (sc.scrollTop + sc.clientHeight / 2) / zoom - 40 : 40;
     }
     const el = createElement(project, type, px, py);
+    // Släppt från paletten: exakt där förhandsvisningen stod (redan snappad, eller fri med Alt)
+    if (x !== undefined && y !== undefined) Object.assign(el, { x: Math.max(0, x), y: Math.max(0, y) });
     setProject((p) => addElement(p, el));
     setSelection({ kind: 'element', id: el.id });
     setTool('select');
   };
+
+  const paletteDrag = usePaletteDrag({ project, zoom, onDrop: (t, x, y) => onAddElement(t, x, y) });
 
   const exportImage = async (mode: 'download' | 'copy') => {
     const stage = document.getElementById('stage');
@@ -255,7 +260,15 @@ export function App() {
           setSelection(null);
         }}
       />
-      <Palette enabled={!!project.background} onAdd={(t) => onAddElement(t)} />
+      <Palette
+        enabled={!!project.background}
+        onAdd={(t) => onAddElement(t)}
+        onDragBegin={paletteDrag.begin}
+        dragging={paletteDrag.drag?.type ?? null}
+      />
+      {paletteDrag.drag && !paletteDrag.preview && (
+        <FloatingGhost drag={paletteDrag.drag} project={project} zoom={zoom} />
+      )}
       <main className="canvas-area" ref={areaRef}>
         <CanvasArea
           project={project}
@@ -265,7 +278,7 @@ export function App() {
           tool={tool}
           selection={selection}
           onSelect={setSelection}
-          onDropElement={(t, x, y) => onAddElement(t, x, y)}
+          dropPreview={paletteDrag.preview}
           onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch), `geom:${id}`)}
           onInsertSplit={onInsertSplit}
           onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}

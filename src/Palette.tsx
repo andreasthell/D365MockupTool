@@ -2,8 +2,6 @@ import { PALETTE, REGISTRY } from './d365/registry';
 import type { ElementType } from './model/types';
 import type { Props } from './d365/props';
 
-export const DND_TYPE = 'application/x-d365-element';
-
 /** Exempelvärden i miniatyrerna, så att tomma fält ändå syns som det de är. */
 const PREVIEW: Partial<Record<ElementType, Props>> = {
   field: { value: 'Text value' },
@@ -21,10 +19,16 @@ const PREVIEW_SIZE: Partial<Record<ElementType, { w: number; h: number }>> = {
 const THUMB_W = 196;
 const MAX_K = 0.8;
 
-type Props2 = { enabled: boolean; onAdd: (t: ElementType) => void };
+type Props2 = {
+  enabled: boolean;
+  onAdd: (t: ElementType) => void;
+  /** Starta drag (pekarhändelser) – klick utan rörelse anropar onClick */
+  onDragBegin: (t: ElementType, e: React.PointerEvent, thumb: Element | null, onClick: () => void) => void;
+  dragging: ElementType | null;
+};
 
 /** Komponentpalett med miniatyrer: dra in på canvasen, eller klicka för att lägga till mitt i vyn. */
-export function Palette({ enabled, onAdd }: Props2) {
+export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
   return (
     <aside className="palette">
       <p className="panel-title">Komponenter</p>
@@ -38,13 +42,16 @@ export function Palette({ enabled, onAdd }: Props2) {
             <li key={t}>
               <button
                 disabled={!enabled}
-                draggable={enabled}
+                draggable={false}
                 data-testid={`pal-${t}`}
-                onDragStart={(e) => {
-                  e.dataTransfer.setData(DND_TYPE, t);
-                  e.dataTransfer.effectAllowed = 'copy';
+                className={dragging === t ? 'dragging' : undefined}
+                onPointerDown={(e) =>
+                  onDragBegin(t, e, e.currentTarget.querySelector('.pal-thumb-inner'), () => onAdd(t))
+                }
+                onClick={(e) => {
+                  // Bara tangentbord (Enter/mellanslag); musklick hanteras av onDragBegin
+                  if (e.detail === 0) onAdd(t);
                 }}
-                onClick={() => onAdd(t)}
                 title="Dra in på bilden eller klicka"
               >
                 <span className="pal-name">{def.name}</span>
@@ -63,7 +70,7 @@ export function Palette({ enabled, onAdd }: Props2) {
       </ul>
       {enabled && (
         <p className="hint">
-          Dra in en komponent på bilden. Flytta och ändra storlek med musen (snap 4 px, håll Alt för fri placering).
+          Dra in en komponent på bilden – den visas där den hamnar (Esc avbryter). Flytta och ändra storlek med musen (snap 4 px, håll Alt för fri placering).
           Piltangenter flyttar 4 px, Shift+pil 1 px. Ctrl+D duplicerar, Del tar bort.
         </p>
       )}
