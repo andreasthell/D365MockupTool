@@ -1,14 +1,21 @@
-/* D365-tema. Värdena är preliminära – justeras mot skärmdumparna i docs/reference/. */
+/*
+ * D365-tema. Uppmätt mot docs/reference/ (se measurements.md), värden vid 100 % skalning.
+ * Alla komponentmått skrivs som calc(Npx * var(--s)) där --s = projektets skalning.
+ */
 :root {
-  --d365-font: 'Segoe UI', 'Segoe UI Web (West European)', system-ui, sans-serif;
-  --d365-accent: #0f6cbd;
-  --d365-accent-light: #deecf9;
-  --d365-bg: #f8f8f8;          /* formulärbakgrund – används även för split-glapp */
-  --d365-surface: #ffffff;
-  --d365-text: #323130;
-  --d365-text-secondary: #605e5c;
-  --d365-border: #8a8886;
-  --d365-divider: #edebe9;
+  --d365-font: 'Segoe UI', 'Segoe UI Web (West European)', Selawik, system-ui, sans-serif;
+  --d365-accent: #2266e3;          /* toggle på, fokusram, länkar */
+  --d365-accent-light: #d8e4fb;    /* markerad gridrad */
+  --d365-bg: #faf9f8;              /* sidbakgrund */
+  --d365-surface: #ffffff;         /* kort/FastTab */
+  --d365-text: #201f1e;            /* värden, rubriker */
+  --d365-text-secondary: #605e5c;  /* etiketter */
+  --d365-border: #605e5c;          /* inmatningsram / understrykning */
+  --d365-divider: #bebbb8;         /* FastTab-avdelare, chevronknapp */
+  --d365-grid-line: #d3d3d3;
+  --d365-grid-row-line: #e1dfdd;
+  --d365-readonly: #f3f2f1;
   --d365-required: #a4262c;
-  --d365-scale: 1;              /* sätts från Project.scale */
+  --d365-card-shadow: 0 1.6px 3.6px rgba(0, 0, 0, 0.13), 0 0.3px 0.9px rgba(0, 0, 0, 0.11);
+  --s: 1;
 }

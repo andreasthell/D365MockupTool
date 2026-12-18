@@ -1,0 +1,38 @@
+.d365-grid {
+  position: absolute; inset: 0;
+  background: var(--d365-surface);
+  border: calc(1px * var(--s)) solid var(--d365-grid-line);
+  box-sizing: border-box; overflow: hidden;
+  font-size: calc(14px * var(--s));
+}
+.d365-grid table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.d365-grid th, .d365-grid td {
+  padding: 0 calc(8px * var(--s));
+  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.d365-grid thead tr { height: calc(32px * var(--s)); }
+.d365-grid th {
+  font-size: calc(12px * var(--s)); font-weight: 600;
+  border-bottom: calc(1px * var(--s)) solid var(--d365-grid-line);
+  box-shadow: 0 calc(1px * var(--s)) calc(3px * var(--s)) rgba(0, 0, 0, 0.06);
+}
+.d365-grid th { position: relative; }
+.d365-grid th .sort { position: absolute; right: calc(12px * var(--s)); top: 50%; transform: translateY(-50%); display: block; width: calc(18px * var(--s)); height: calc(18px * var(--s)); color: var(--d365-text-secondary); }
+.d365-grid th.num, .d365-grid td.num { text-align: right; }
+.d365-grid tbody tr { height: calc(33px * var(--s)); }
+.d365-grid tbody tr.spacer { height: calc(8px * var(--s)); }
+.d365-grid.lines tbody td { border-bottom: calc(1px * var(--s)) solid var(--d365-grid-row-line); }
+.d365-grid tbody tr.sel { background: var(--d365-accent-light); }
+.d365-grid tbody tr.sel td:first-child { box-shadow: inset calc(3px * var(--s)) 0 0 var(--d365-accent); }
+.d365-grid td.link { color: var(--d365-accent); }
+.d365-grid .chk { width: calc(36px * var(--s)); padding: 0 0 0 calc(11px * var(--s)); text-align: left; }
+.d365-grid .circle {
+  display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  width: calc(18px * var(--s)); height: calc(18px * var(--s));
+  border: calc(1px * var(--s)) solid #716f6d; border-radius: 50%; box-sizing: border-box; color: #fff;
+}
+.d365-grid tr.sel .circle { background: var(--d365-accent); border-color: var(--d365-accent); }
+.d365-grid .circle svg { width: calc(12px * var(--s)); height: calc(12px * var(--s)); }
+.d365-grid tbody .circle { visibility: hidden; }
+.d365-grid tbody tr.sel .circle { visibility: visible; }

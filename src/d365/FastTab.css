@@ -1,0 +1,31 @@
+.d365-fasttab {
+  position: absolute; inset: 0;
+  background: var(--d365-surface);
+  box-shadow: var(--d365-card-shadow);
+  border-radius: calc(2px * var(--s));
+  overflow: hidden;
+}
+.d365-fasttab .hdr {
+  display: flex; align-items: center;
+  height: calc(44px * var(--s));
+  padding: 0 calc(10px * var(--s));
+  box-sizing: border-box;
+}
+.d365-fasttab.open .hdr { border-bottom: calc(1px * var(--s)) solid var(--d365-divider); }
+.d365-fasttab .title {
+  flex: 1; min-width: 0;
+  font-size: calc(15px * var(--s)); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.d365-fasttab .summary { display: flex; align-items: center; font-size: calc(12px * var(--s)); white-space: nowrap; }
+.d365-fasttab .summary span { padding: 0 calc(10px * var(--s)); border-left: calc(1px * var(--s)) solid var(--d365-divider); line-height: calc(20px * var(--s)); }
+.d365-fasttab .summary span:first-child { border-left: none; }
+.d365-fasttab .summary .link { color: var(--d365-accent); }
+.d365-fasttab .btn {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: calc(26px * var(--s)); height: calc(30px * var(--s));
+  margin-left: calc(10px * var(--s));
+  border: calc(1px * var(--s)) solid var(--d365-divider); border-radius: calc(2px * var(--s));
+  box-sizing: border-box;
+}
+.d365-fasttab .btn svg { width: calc(16px * var(--s)); height: calc(16px * var(--s)); }

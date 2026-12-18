@@ -1,0 +1,5 @@
+.d365-group-hdr {
+  font-size: calc(12px * var(--s)); line-height: calc(16px * var(--s));
+  font-weight: 700; text-transform: uppercase; letter-spacing: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}

@@ -29,3 +29,6 @@ Kräver en gång: **Settings → Pages → Source: GitHub Actions**.
 | `src/canvas/` | Canvas: bakgrund, splits, element |
 | `src/d365/` | D365-komponenter, en fil per komponent |
 | `src/styles/` | Tema (CSS-variabler) och verktygets UI |
+
+## Tredjepartskomponenter
+- Typsnittet [Selawik](https://github.com/microsoft/Selawik) (© Microsoft, SIL Open Font License 1.1) medföljer som reserv för Segoe UI via `@fontsource/selawik`.

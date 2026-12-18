@@ -1,0 +1,21 @@
+.d365-toggle { display: flex; align-items: center; gap: calc(12px * var(--s)); margin-left: calc(3px * var(--s)); }
+.d365-toggle .track {
+  position: relative; flex: none;
+  width: calc(37px * var(--s)); height: calc(20px * var(--s));
+  border-radius: calc(10px * var(--s));
+  border: calc(1px * var(--s)) solid var(--d365-border);
+  background: var(--d365-surface); box-sizing: border-box;
+}
+.d365-toggle .knob {
+  position: absolute; top: 50%; left: calc(4px * var(--s));
+  width: calc(12px * var(--s)); height: calc(12px * var(--s));
+  margin-top: calc(-6px * var(--s));
+  border-radius: 50%; background: var(--d365-border);
+}
+.d365-toggle.on .track { background: var(--d365-accent); border-color: var(--d365-accent); }
+.d365-toggle.on .knob { left: auto; right: calc(4px * var(--s)); background: #fff; }
+.d365-toggle.disabled .track { background: #8a8886; border-color: #8a8886; }
+.d365-toggle.disabled:not(.on) .track { background: var(--d365-surface); border-color: #c8c6c4; }
+.d365-toggle.disabled:not(.on) .knob { background: #c8c6c4; }
+.d365-toggle .txt { font-size: calc(14px * var(--s)); }
+.d365-toggle.disabled .txt { color: var(--d365-text-secondary); }

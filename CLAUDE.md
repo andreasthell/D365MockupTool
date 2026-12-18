@@ -32,7 +32,7 @@ type ElementType =
   | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label';
 ```
 
-## Kärnfunktioner (MVP, i denna ordning) – 1–2 klara
+## Kärnfunktioner (MVP, i denna ordning) – 1–4 klara
 1. Canvas: klistra in bild (Ctrl+V) eller dra in fil; zoom
 2. Split: klicka på y-position → bakgrunden ritas i segment med tomt glapp (fyll med D365:s bakgrundsfärg, inte transparent). Glapp ska kunna justeras/tas bort. Element under splitten flyttas med.
 3. Komponentpalett + dra-och-släpp, flytta, ändra storlek, snap mot 4 px-rutnät
@@ -42,8 +42,9 @@ type ElementType =
 7. Ångra/gör om
 
 ## Visuell fidelity
-- Typsnitt: Segoe UI (fallback: "Segoe UI", system-ui). Etiketter ~12px, värden ~13–14px vid scale 1.
-- Fältrad: etikett ovanför input, input-höjd ~32px, tunn grå underkant/ram.
+- Typsnitt: Segoe UI, reserv Selawik (medföljer appen, offline) så att Mac blir nästan rätt. Etiketter 12px semibold, värden 14px vid scale 1.
+- Fältrad: etikett ovanför input, input-höjd 30px (ram, redigeringsläge) eller 33px med underkant (visningsläge).
+- Uppmätta mått och färger: `docs/reference/measurements.md`. Jämför nya komponenter mot referensbilderna innan de checkas in.
 - Lookup: input + liten pil till höger. Obligatoriskt: röd markering enligt D365.
 - FastTab: rubrikrad med chevron, titel, sammanfattningsfält i grått till höger, tunn avdelare.
 - Grid: rubrikrad med sorteringsbara kolumnnamn, kryssrutekolumn, markerad rad i ljus accentfärg.
