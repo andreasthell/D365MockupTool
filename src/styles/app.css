@@ -103,6 +103,11 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .stage.exporting .handle, .stage.exporting .split-handle, .stage.exporting .split-guide { display: none !important; }
 
 .panel-title.sub { margin-top: 6px; }
+.pal-section { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; font-family: inherit; }
+.pal-section:hover { color: #333; }
+.pal-section:focus-visible { outline: 2px solid var(--accent, #0f6cbd); outline-offset: 1px; }
+.pal-chev { flex: none; transition: transform .12s; }
+.pal-chev.open { transform: rotate(90deg); }
 .callout-row { display: flex; align-items: flex-end; gap: 6px; }
 .callout-row .prop { flex: 1; }
 .callout-row button { height: 28px; }
