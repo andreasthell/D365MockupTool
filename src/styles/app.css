@@ -20,9 +20,9 @@ body { font-family: system-ui, sans-serif; font-size: 13px; color: #222; backgro
 .panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 0; }
 .muted, .hint { color: #888; margin: 0; line-height: 1.45; }
 .warn { color: #a4262c; margin: 0; }
-.prop { display: flex; flex-direction: column; gap: 3px; }
+.prop { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .prop span { color: #555; font-size: 12px; }
-.prop input, .prop select { font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 3px; background: #fff; }
+.prop input, .prop select { min-width: 0; font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 3px; background: #fff; }
 .prop input[readonly] { background: #f0f0f0; color: #555; }
 .prop input[type=color] { padding: 0; height: 28px; width: 60px; }
 button.danger { align-self: flex-start; background: #fff; color: #a4262c; border: 1px solid #a4262c; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
@@ -82,7 +82,9 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .prop textarea { font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 4px 6px; border: 1px solid #bbb; border-radius: 3px; resize: vertical; }
 .prop.check { flex-direction: row; align-items: center; gap: 6px; }
 .prop.check span { color: #333; font-size: 13px; }
-.prop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.prop-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.prop-grid .prop, .prop-grid input { min-width: 0; }
+.prop-grid input { width: 100%; box-sizing: border-box; }
 .prop-hint { color: #888; font-size: 11px; line-height: 1.35; }
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-row button, button.plain { font: inherit; padding: 4px 10px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
@@ -103,6 +105,11 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .stage.exporting .handle, .stage.exporting .split-handle, .stage.exporting .split-guide { display: none !important; }
 
 .panel-title.sub { margin-top: 6px; }
+.pal-section { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: 0; padding: 4px 0; cursor: pointer; text-align: left; font-family: inherit; }
+.pal-section:hover { color: #333; }
+.pal-section:focus-visible { outline: 2px solid var(--accent, #0f6cbd); outline-offset: 1px; }
+.pal-chev { flex: none; transition: transform .12s; }
+.pal-chev.open { transform: rotate(90deg); }
 .callout-row { display: flex; align-items: flex-end; gap: 6px; }
 .callout-row .prop { flex: 1; }
 .callout-row button { height: 28px; }

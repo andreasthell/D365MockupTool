@@ -35,8 +35,43 @@ type Props2 = {
 };
 
 /** Komponentpalett med miniatyrer: dra in på canvasen, eller klicka för att lägga till mitt i vyn. */
+const OPEN_KEY = 'd365mock.paletteOpen';
+type Section = 'components' | 'icons';
+function loadOpen(): Record<Section, boolean> {
+  try {
+    const v = JSON.parse(localStorage.getItem(OPEN_KEY) ?? 'null');
+    if (v && typeof v === 'object') return { components: v.components !== false, icons: v.icons !== false };
+  } catch { /* ignorera */ }
+  return { components: true, icons: true };
+}
+
+/** Rubrik som fäller ihop/ut en sektion i paletten */
+function SectionHeader({ title, open, onToggle, sub, testId }: { title: string; open: boolean; onToggle: () => void; sub?: boolean; testId: string }) {
+  return (
+    <button
+      type="button"
+      className={'panel-title pal-section' + (sub ? ' sub' : '')}
+      aria-expanded={open}
+      data-testid={testId}
+      onClick={onToggle}
+    >
+      <svg className={'pal-chev' + (open ? ' open' : '')} viewBox="0 0 16 16" width="10" height="10" aria-hidden>
+        <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+      {title}
+    </button>
+  );
+}
+
 export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
   const tr = useT();
+  const [open, setOpen] = useState(loadOpen);
+  const toggle = (k: Section) =>
+    setOpen((o) => {
+      const n = { ...o, [k]: !o[k] };
+      try { localStorage.setItem(OPEN_KEY, JSON.stringify(n)); } catch { /* ignorera */ }
+      return n;
+    });
   // Mät tillgänglig bredd (rullningslisten tar olika mycket plats i olika OS), så att miniatyrerna aldrig blöder ut
   const listRef = useRef<HTMLUListElement>(null);
   const [thumbW, setThumbW] = useState(196);
@@ -46,11 +81,12 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
     const ro = new ResizeObserver(() => setThumbW(Math.max(60, el.clientWidth - BTN_INSET)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [open.components]);
   return (
     <aside className="palette">
-      <p className="panel-title">{tr.palette.title}</p>
+      <SectionHeader title={tr.palette.title} open={open.components} onToggle={() => toggle('components')} testId="pal-sec-components" />
       {!enabled && <p className="muted">{tr.palette.needImage}</p>}
+      {open.components && (<>
       <ul className="palette-list" ref={listRef}>
         {PALETTE.map((t) => {
           const def = REGISTRY[t];
@@ -86,7 +122,10 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
           );
         })}
       </ul>
-      <p className="panel-title sub">{tr.palette.iconsTitle}</p>
+      {enabled && <p className="hint">{tr.palette.hint}</p>}
+      </>)}
+      <SectionHeader title={tr.palette.iconsTitle} open={open.icons} onToggle={() => toggle('icons')} sub testId="pal-sec-icons" />
+      {open.icons && (<>
       <div className="pal-icons" data-testid="pal-icons">
         {ICON_NAMES.map((n) => {
           const Ic = ICONS[n];
@@ -110,9 +149,7 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
         })}
       </div>
       {enabled && <p className="hint">{tr.palette.iconsHint}</p>}
-      {enabled && (
-        <p className="hint">{tr.palette.hint}</p>
-      )}
+      </>)}
     </aside>
   );
 }
