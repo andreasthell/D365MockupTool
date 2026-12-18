@@ -16,7 +16,7 @@ export async function renderPng(stage: HTMLElement, width: number, height: numbe
       style: { transform: 'none', boxShadow: 'none' },
       filter: (n) => !(n instanceof HTMLElement && (n.classList.contains('handle') || n.classList.contains('split-guide') || n.classList.contains('split-handle'))),
     });
-    if (!blob) throw new Error('Exporten gav ingen bild');
+    if (!blob) throw new Error('empty image');
     return blob;
   } finally {
     stage.classList.remove('exporting');

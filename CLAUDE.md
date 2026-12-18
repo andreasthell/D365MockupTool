@@ -59,7 +59,8 @@ type ElementType =
 - Flera sidor/skärmar per projekt
 
 ## Konventioner
-- Svenska i UI är OK men komponenttexter matas in av användaren (oftast engelska D365-etiketter)
+- UI-språk: svenska och engelska via `src/i18n/` (`sv.ts` är källan, `en.ts` typkontrolleras mot den). Standard = webbläsarens föredragna språk, annars engelska; valet sparas i localStorage. Nya UI-strängar läggs alltid in i båda språken – inga hårdkodade texter i komponenterna.
+- Komponenttexter (etiketter, värden) matas in av användaren och översätts inte (oftast engelska D365-etiketter)
 - Inga externa anrop vid körning; allt ska fungera offline efter laddning
 
 ## Säkerhet – inget hemligt får läcka (gäller varje steg)

@@ -1,6 +1,7 @@
 import { PALETTE, REGISTRY } from './d365/registry';
 import type { ElementType } from './model/types';
 import type { Props } from './d365/props';
+import { useT } from './i18n';
 
 /** Exempelvärden i miniatyrerna, så att tomma fält ändå syns som det de är. */
 const PREVIEW: Partial<Record<ElementType, Props>> = {
@@ -29,10 +30,11 @@ type Props2 = {
 
 /** Komponentpalett med miniatyrer: dra in på canvasen, eller klicka för att lägga till mitt i vyn. */
 export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
+  const tr = useT();
   return (
     <aside className="palette">
-      <p className="panel-title">Komponenter</p>
-      {!enabled && <p className="muted">Klistra in en skärmdump först.</p>}
+      <p className="panel-title">{tr.palette.title}</p>
+      {!enabled && <p className="muted">{tr.palette.needImage}</p>}
       <ul className="palette-list">
         {PALETTE.map((t) => {
           const def = REGISTRY[t];
@@ -52,9 +54,9 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
                   // Bara tangentbord (Enter/mellanslag); musklick hanteras av onDragBegin
                   if (e.detail === 0) onAdd(t);
                 }}
-                title="Dra in på bilden eller klicka"
+                title={tr.palette.itemTitle}
               >
-                <span className="pal-name">{def.name}</span>
+                <span className="pal-name">{tr.names[t]}</span>
                 <span className="pal-thumb" style={{ height: Math.ceil(size.h * k) }} aria-hidden>
                   <span
                     className="pal-thumb-inner"
@@ -69,10 +71,7 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
         })}
       </ul>
       {enabled && (
-        <p className="hint">
-          Dra in en komponent på bilden – den visas där den hamnar (Esc avbryter). Flytta och ändra storlek med musen (snap 4 px, håll Alt för fri placering).
-          Piltangenter flyttar 4 px, Shift+pil 1 px. Ctrl+D duplicerar, Del tar bort.
-        </p>
+        <p className="hint">{tr.palette.hint}</p>
       )}
     </aside>
   );

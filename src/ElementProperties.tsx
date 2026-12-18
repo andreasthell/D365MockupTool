@@ -1,5 +1,6 @@
 import type { MockElement } from './model/types';
 import { REGISTRY, type PropSpec } from './d365/registry';
+import { useT } from './i18n';
 
 type Props = {
   el: MockElement;
@@ -15,6 +16,9 @@ type Props = {
 /** Egenskapspanel för ett element: position/storlek + typens egna egenskaper (från registry). */
 export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder, onRemove, nextCallout }: Props) {
   const def = REGISTRY[el.type];
+  const tAll = useT();
+  const t = tAll.panel;
+  const lbl = (s: PropSpec) => tAll.props[s.label];
   const v = (k: string) => el.props[k] ?? def.defaults[k];
 
   const input = (s: PropSpec) => {
@@ -22,34 +26,34 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
       case 'text':
         return (
           <label className="prop" key={s.key}>
-            <span>{s.label}</span>
+            <span>{lbl(s)}</span>
             <input data-prop={s.key} value={String(v(s.key) ?? '')} onChange={(e) => onProp(s.key, e.target.value)} />
           </label>
         );
       case 'textarea':
         return (
           <label className="prop" key={s.key}>
-            <span>{s.label}</span>
+            <span>{lbl(s)}</span>
             <textarea
               data-prop={s.key}
               rows={s.rows ?? 3}
               value={String(v(s.key) ?? '')}
               onChange={(e) => onProp(s.key, e.target.value)}
             />
-            {s.hint && <span className="prop-hint">{s.hint}</span>}
+            {s.hint && <span className="prop-hint">{tAll.hints[s.hint]}</span>}
           </label>
         );
       case 'bool':
         return (
           <label className="prop check" key={s.key}>
             <input data-prop={s.key} type="checkbox" checked={!!v(s.key)} onChange={(e) => onProp(s.key, e.target.checked)} />
-            <span>{s.label}</span>
+            <span>{lbl(s)}</span>
           </label>
         );
       case 'number':
         return (
           <label className="prop" key={s.key}>
-            <span>{s.label}</span>
+            <span>{lbl(s)}</span>
             <input
               data-prop={s.key}
               type="number"
@@ -63,11 +67,11 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
       case 'select':
         return (
           <label className="prop" key={s.key}>
-            <span>{s.label}</span>
+            <span>{lbl(s)}</span>
             <select data-prop={s.key} value={String(v(s.key) ?? '')} onChange={(e) => onProp(s.key, e.target.value)}>
               {s.options.map(([val, txt]) => (
                 <option key={val} value={val}>
-                  {txt}
+                  {tAll.options[txt]}
                 </option>
               ))}
             </select>
@@ -91,16 +95,16 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
 
   return (
     <>
-      <p className="panel-title">{def.name}</p>
+      <p className="panel-title">{tAll.names[el.type]}</p>
       {def.specs.map(input)}
-      <p className="panel-title sub">Markering i FDD</p>
+      <p className="panel-title sub">{t.marking}</p>
       <label className="prop check">
         <input data-testid="mark-highlight" type="checkbox" checked={!!el.highlight} onChange={(e) => onChange({ highlight: e.target.checked })} />
-        <span>Röd ram</span>
+        <span>{t.redFrame}</span>
       </label>
       <div className="callout-row">
         <label className="prop">
-          <span>Callout-nummer (0 = inget)</span>
+          <span>{t.callout}</span>
           <input
             data-testid="mark-callout"
             type="number"
@@ -109,24 +113,24 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
             onChange={(e) => onChange({ callout: Math.max(0, Math.round(Number(e.target.value) || 0)) || undefined })}
           />
         </label>
-        <button className="plain" data-testid="mark-next" onClick={() => onChange({ callout: nextCallout })} title="Sätt nästa lediga nummer">
-          Nästa ({nextCallout})
+        <button className="plain" data-testid="mark-next" onClick={() => onChange({ callout: nextCallout })} title={t.nextCalloutTitle}>
+          {t.nextCallout(nextCallout)}
         </button>
       </div>
-      <p className="panel-title sub">Position och storlek</p>
+      <p className="panel-title sub">{t.geometry}</p>
       <div className="prop-grid">
         {num('x', 'X')}
         {num('y', 'Y')}
-        {num('w', 'Bredd')}
-        {num('h', 'Höjd')}
+        {num('w', t.width)}
+        {num('h', t.height)}
       </div>
       <div className="btn-row">
-        <button onClick={onDuplicate}>Duplicera (Ctrl+D)</button>
-        <button onClick={() => onReorder('front')}>Längst fram</button>
-        <button onClick={() => onReorder('back')}>Längst bak</button>
+        <button onClick={onDuplicate}>{t.duplicate}</button>
+        <button onClick={() => onReorder('front')}>{t.toFront}</button>
+        <button onClick={() => onReorder('back')}>{t.toBack}</button>
       </div>
       <button className="danger" onClick={onRemove}>
-        Ta bort (Del)
+        {t.remove}
       </button>
     </>
   );

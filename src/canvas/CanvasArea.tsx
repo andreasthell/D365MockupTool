@@ -6,6 +6,7 @@ import type { Tool } from '../Toolbar';
 import { ElementView } from './ElementView';
 import type { DropPreview } from '../paletteDrag';
 import { REGISTRY } from '../d365/registry';
+import { useT } from '../i18n';
 import type { Selection } from '../selection';
 
 type Props = {
@@ -30,6 +31,7 @@ type Props = {
  */
 export function CanvasArea(p: Props) {
   const { project, zoom } = p;
+  const t = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ canvasY: number; imageY: number } | null>(null);
@@ -75,11 +77,11 @@ export function CanvasArea(p: Props) {
     return (
       <div ref={wrapRef} className={'canvas-scroll empty' + (dragOver ? ' drag-over' : '')} {...dropProps}>
         <div className="placeholder">
-          <strong>Klistra in en skärmdump (Ctrl+V)</strong>
+          <strong>{t.canvas.pasteTitle}</strong>
           <br />
-          eller dra in en bildfil hit.
+          {t.canvas.orDrop}
           <br />
-          <small>Bilden stannar i din webbläsare – inget skickas någonstans.</small>
+          <small>{t.canvas.privacy}</small>
         </div>
       </div>
     );
@@ -158,7 +160,7 @@ export function CanvasArea(p: Props) {
 
           {splitMode && hover && (
             <div className="split-guide" style={{ top: hover.canvasY - 0.5 }}>
-              <span style={{ transform: `scale(${1 / zoom})` }}>Infoga glapp vid y = {hover.imageY}</span>
+              <span style={{ transform: `scale(${1 / zoom})` }}>{t.canvas.insertGapAt(hover.imageY)}</span>
             </div>
           )}
         </div>

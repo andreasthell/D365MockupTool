@@ -110,6 +110,7 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .toolbar button.primary { background: #0f6cbd; border-color: #0f6cbd; }
 .toolbar button.primary:hover:not(:disabled) { background: #115ea3; }
 .toolbar label.tb-check { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.toolbar select.lang { margin-left: 6px; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 4px 6px; font: inherit; cursor: pointer; }
 .toast.ok { background: #107c10; }
 
 /* Drag från paletten: förhandsvisning i verklig storlek där komponenten hamnar */

@@ -3,11 +3,14 @@ import { emptyProject } from './project-defaults';
 
 const KEY = 'd365mock.project.v1';
 
+/** Filen är inte ett D365 Mockup-projekt (meddelandet översätts i App). */
+export class NotProjectError extends Error {}
+
 /** Kontrollera och komplettera ett inläst projekt. Kastar fel om det inte är ett D365 Mockup-projekt. */
 export const normalizeProject = (raw: unknown): Project => {
   const p = raw as Project;
   if (!p || typeof p !== 'object' || p.version !== 1 || !Array.isArray(p.splits) || !Array.isArray(p.elements ?? [])) {
-    throw new Error('Filen är inte ett D365 Mockup-projekt');
+    throw new NotProjectError();
   }
   p.splits = p.splits.map((s) => ({ ...s, fill: s.fill ?? { mode: 'row' } }));
   if (p.theme?.accent === '#0f6cbd') p.theme = { ...p.theme, accent: '#2266e3' }; // gammal standard

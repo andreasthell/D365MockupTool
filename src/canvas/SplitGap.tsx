@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Split } from '../model/types';
+import { useT } from '../i18n';
 
 type Props = {
   split: Split;
@@ -18,6 +19,7 @@ type Props = {
  * så att kortkanter, ramar och scrollbar fortsätter obrutet.
  */
 export function SplitGap({ split, img, top, width, zoom, selected, interactive, onSelect, onResize }: Props) {
+  const t = useT();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export function SplitGap({ split, img, top, width, zoom, selected, interactive, 
     >
       {split.fill.mode === 'row' && <canvas ref={canvasRef} />}
       {interactive && (
-        <div className="split-handle" data-testid="split-handle" onPointerDown={startResize} title="Dra för att ändra höjd">
+        <div className="split-handle" data-testid="split-handle" onPointerDown={startResize} title={t.canvas.resizeGap}>
           <span style={{ transform: `scale(${1 / zoom})` }} />
         </div>
       )}
