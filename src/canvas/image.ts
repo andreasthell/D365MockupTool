@@ -1,0 +1,105 @@
+import type { Background } from '../model/types';
+
+/**
+ * Läser PNG:ens pHYs-chunk och gissar Windows-skalning (96 DPI = 100 %).
+ * Skärmdumpar från Snipping Tool har ofta 120 DPI vid 125 % osv.
+ */
+export const detectScaleFromPng = (buf: ArrayBuffer): number | null => {
+  const v = new DataView(buf);
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  if (buf.byteLength < 16 || sig.some((b, i) => v.getUint8(i) !== b)) return null;
+  let o = 8;
+  while (o + 8 <= buf.byteLength) {
+    const len = v.getUint32(o);
+    const type = String.fromCharCode(v.getUint8(o + 4), v.getUint8(o + 5), v.getUint8(o + 6), v.getUint8(o + 7));
+    if (type === 'pHYs' && len >= 9) {
+      const ppuX = v.getUint32(o + 8);
+      const unit = v.getUint8(o + 16);
+      if (unit !== 1) return null; // 1 = pixlar per meter
+      const dpi = ppuX * 0.0254;
+      const scale = Math.round((dpi / 96) * 4) / 4;
+      return [1, 1.25, 1.5, 1.75, 2].includes(scale) ? scale : null;
+    }
+    if (type === 'IDAT' || type === 'IEND') return null;
+    o += 12 + len;
+  }
+  return null;
+};
+
+const readAsDataUrl = (blob: Blob) =>
+  new Promise<string>((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result as string);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+
+export const loadImageElement = (src: string) =>
+  new Promise<HTMLImageElement>((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error('Kunde inte läsa bilden'));
+    img.src = src;
+  });
+
+/** Läs en bildfil/klippbordsbild till bakgrund + ev. upptäckt skalning. */
+export const readImageBlob = async (blob: Blob): Promise<{ background: Background; scale: number | null }> => {
+  const [dataUrl, buf] = await Promise.all([readAsDataUrl(blob), blob.arrayBuffer()]);
+  const img = await loadImageElement(dataUrl);
+  return {
+    background: { dataUrl, width: img.naturalWidth, height: img.naturalHeight },
+    scale: detectScaleFromPng(buf),
+  };
+};
+
+/** Vanligaste färgen i en bildrad – standardfärg för enfärgade glapp. */
+export const sampleRowColor = (img: HTMLImageElement, y: number): string => {
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = 1;
+  const ctx = c.getContext('2d');
+  if (!ctx) return '#faf9f8';
+  ctx.drawImage(img, 0, Math.max(0, y - 1), img.naturalWidth, 1, 0, 0, img.naturalWidth, 1);
+  const d = ctx.getImageData(0, 0, c.width, 1).data;
+  const counts = new Map<string, number>();
+  for (let i = 0; i < d.length; i += 4) {
+    const hex = '#' + [d[i], d[i + 1], d[i + 2]].map((n) => n.toString(16).padStart(2, '0')).join('');
+    counts.set(hex, (counts.get(hex) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '#faf9f8';
+};
+
+/**
+ * Hitta närmaste "lugna" bildrad runt snittet (få skarpa färgövergångar = ingen text),
+ * så att ett utsträckt glapp inte blir randigt när snittet går genom text.
+ */
+export const findQuietRow = (img: HTMLImageElement, y: number, range = 60): number => {
+  const w = img.naturalWidth;
+  const top = Math.max(0, y - range);
+  const bottom = Math.min(img.naturalHeight - 1, y + range);
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = bottom - top + 1;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return Math.max(0, y - 1);
+  ctx.drawImage(img, 0, top, w, c.height, 0, 0, w, c.height);
+  const d = ctx.getImageData(0, 0, w, c.height).data;
+  const busy = (row: number) => {
+    let n = 0;
+    const o = (row - top) * w * 4;
+    for (let x = 1; x < w; x++) {
+      const i = o + x * 4;
+      if (Math.abs(d[i] - d[i - 4]) + Math.abs(d[i + 1] - d[i - 3]) + Math.abs(d[i + 2] - d[i - 2]) > 48) n++;
+    }
+    return n;
+  };
+  // Kandidater i ordning efter avstånd från snittet: y-1, y, y-2, y+1, ...
+  const cands: number[] = [];
+  for (let k = 0; k <= range; k++) {
+    if (y - 1 - k >= top) cands.push(y - 1 - k);
+    if (y + k <= bottom && k > 0) cands.push(y + k);
+  }
+  const scores = cands.map((r) => [r, busy(r)] as const);
+  const min = Math.min(...scores.map((s) => s[1]));
+  return scores.find((s) => s[1] <= min + 2)![0];
+};

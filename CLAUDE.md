@@ -21,7 +21,8 @@ type Project = {
   splits: Split[];          // infogade glapp i bakgrundsbilden
   elements: Element[];      // komponenter, absolut positionerade i canvas-koordinater
 };
-type Split = { id: string; y: number; height: number };  // ev. senare även x/width (vertikalt)
+type Split = { id: string; y: number; height: number; fill: SplitFill };  // y = bildrad där bilden klipps
+type SplitFill = { mode: 'row'; srcY?: number } | { mode: 'color'; color: string };  // 'row' sträcker ut en lugn bildrad
 type Element = {
   id: string; type: ElementType; x: number; y: number; w: number; h: number;
   props: Record<string, unknown>; highlight?: boolean; callout?: number;
@@ -31,7 +32,7 @@ type ElementType =
   | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label';
 ```
 
-## Kärnfunktioner (MVP, i denna ordning)
+## Kärnfunktioner (MVP, i denna ordning) – 1–2 klara
 1. Canvas: klistra in bild (Ctrl+V) eller dra in fil; zoom
 2. Split: klicka på y-position → bakgrunden ritas i segment med tomt glapp (fyll med D365:s bakgrundsfärg, inte transparent). Glapp ska kunna justeras/tas bort. Element under splitten flyttas med.
 3. Komponentpalett + dra-och-släpp, flytta, ändra storlek, snap mot 4 px-rutnät
