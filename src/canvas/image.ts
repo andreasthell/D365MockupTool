@@ -38,7 +38,7 @@ export const loadImageElement = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {
     const img = new Image();
     img.onload = () => res(img);
-    img.onerror = () => rej(new Error('Kunde inte läsa bilden'));
+    img.onerror = () => rej(new Error('image load failed'));
     img.src = src;
   });
 

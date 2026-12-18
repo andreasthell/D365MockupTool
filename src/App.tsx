@@ -5,12 +5,14 @@ import { PropertiesPanel } from './PropertiesPanel';
 import type { ElementType, Project, SplitFill } from './model/types';
 import { emptyProject } from './model/project-defaults';
 import { insertSplit, removeSplit, resizeSplit, setSplitFill } from './model/project';
-import { loadAutosave, normalizeProject, saveAutosave } from './model/storage';
+import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from './model/storage';
 import { copyPng, download, renderPng, stamp } from './export';
 import { canvasHeight } from './model/project';
 import { useHistory } from './model/history';
 import { addElement, createElement, duplicateElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
 import { Palette } from './Palette';
+import { useT } from './i18n';
+import { FloatingGhost, usePaletteDrag } from './paletteDrag';
 import type { Selection } from './selection';
 import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor, type ScaleSource } from './canvas/image';
 
@@ -31,6 +33,9 @@ export function App() {
   const [autosaveOk, setAutosaveOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const t = useT();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [busy, setBusy] = useState(false);
   const [scaleSource, setScaleSource] = useState<ScaleSource | 'manual' | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -40,7 +45,7 @@ export function App() {
   useEffect(() => {
     if (!dataUrl) return setImg(null);
     let alive = true;
-    loadImageElement(dataUrl).then((i) => alive && setImg(i), () => alive && setError('Kunde inte läsa bilden'));
+    loadImageElement(dataUrl).then((i) => alive && setImg(i), () => alive && setError(tRef.current.msg.readImageFailed));
     return () => {
       alive = false;
     };
@@ -73,17 +78,17 @@ export function App() {
         setError(null);
         const { background, scale, source } = await readImageBlob(blob);
         if (project.background && (project.splits.length || project.elements.length)) {
-          if (!confirm('Ersätta bakgrunden? Glapp och element tas bort.')) return;
+          if (!confirm(t.msg.replaceBackground)) return;
         }
         setProject((p) => ({ ...p, background, scale, splits: [], elements: [] }));
         setScaleSource(source);
         setSelection(null);
         setZoom(fitZoom(background.width));
       } catch {
-        setError('Kunde inte läsa bilden');
+        setError(t.msg.readImageFailed);
       }
     },
-    [project.background, project.splits.length, project.elements.length, fitZoom],
+    [project.background, project.splits.length, project.elements.length, fitZoom, t],
   );
 
   // Ctrl+V – klistra in skärmdump
@@ -176,10 +181,14 @@ export function App() {
       py = sc ? (sc.scrollTop + sc.clientHeight / 2) / zoom - 40 : 40;
     }
     const el = createElement(project, type, px, py);
+    // Släppt från paletten: exakt där förhandsvisningen stod (redan snappad, eller fri med Alt)
+    if (x !== undefined && y !== undefined) Object.assign(el, { x: Math.max(0, x), y: Math.max(0, y) });
     setProject((p) => addElement(p, el));
     setSelection({ kind: 'element', id: el.id });
     setTool('select');
   };
+
+  const paletteDrag = usePaletteDrag({ project, zoom, onDrop: (t, x, y) => onAddElement(t, x, y) });
 
   const exportImage = async (mode: 'download' | 'copy') => {
     const stage = document.getElementById('stage');
@@ -196,10 +205,10 @@ export function App() {
         download(blob, `mockup_${stamp()}.png`);
       } else {
         await copyPng(blob);
-        setNotice('Bilden är kopierad – klistra in i dokumentet');
+        setNotice(t.msg.copied);
       }
     } catch (e) {
-      setError(mode === 'copy' ? 'Kunde inte kopiera till urklipp – använd Exportera PNG' : `Exporten misslyckades: ${(e as Error).message}`);
+      setError(mode === 'copy' ? t.msg.copyFailed : t.msg.exportFailed((e as Error).message));
     } finally {
       setBusy(false);
     }
@@ -213,13 +222,13 @@ export function App() {
   const openProject = async (f: File) => {
     try {
       const p = normalizeProject(JSON.parse(await f.text()));
-      if (project.background && !confirm('Öppna projektet? Nuvarande mockup ersätts (den går att ångra).')) return;
+      if (project.background && !confirm(t.msg.openProjectConfirm)) return;
       setProject(p);
       setSelection(null);
       setScaleSource(null);
       setZoom(fitZoom(p.background?.width));
     } catch (e) {
-      setError((e as Error).message || 'Kunde inte läsa projektfilen');
+      setError(e instanceof NotProjectError ? t.msg.notProject : t.msg.readProjectFailed);
     }
   };
 
@@ -250,12 +259,20 @@ export function App() {
         onCopy={() => void exportImage('copy')}
         busy={busy}
         onNew={() => {
-          if (project.background && !confirm('Börja om? Allt i nuvarande mockup tas bort.')) return;
+          if (project.background && !confirm(t.msg.newConfirm)) return;
           setProject(emptyProject());
           setSelection(null);
         }}
       />
-      <Palette enabled={!!project.background} onAdd={(t) => onAddElement(t)} />
+      <Palette
+        enabled={!!project.background}
+        onAdd={(t) => onAddElement(t)}
+        onDragBegin={paletteDrag.begin}
+        dragging={paletteDrag.drag?.type ?? null}
+      />
+      {paletteDrag.drag && !paletteDrag.preview && (
+        <FloatingGhost drag={paletteDrag.drag} project={project} zoom={zoom} />
+      )}
       <main className="canvas-area" ref={areaRef}>
         <CanvasArea
           project={project}
@@ -265,7 +282,7 @@ export function App() {
           tool={tool}
           selection={selection}
           onSelect={setSelection}
-          onDropElement={(t, x, y) => onAddElement(t, x, y)}
+          dropPreview={paletteDrag.preview}
           onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch), `geom:${id}`)}
           onInsertSplit={onInsertSplit}
           onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}

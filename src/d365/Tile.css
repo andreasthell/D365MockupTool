@@ -1,0 +1,12 @@
+/* Uppmätt (100 %): 120 × 120 px, 10 px mellan tiles, accentfärg, ikon ~30 px (ruta 40), text 14/20 px vit nertill */
+.d365-tile {
+  position: absolute; inset: 0; overflow: hidden;
+  background: var(--d365-accent); color: #fff;
+  border-radius: calc(2px * var(--s));
+  padding: calc(6px * var(--s)) calc(10px * var(--s)) calc(7px * var(--s));
+  box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.d365-tile .ico { width: calc(40px * var(--s)); height: calc(40px * var(--s)); margin-left: calc(-1px * var(--s)); flex: none; stroke-width: .8; }
+.d365-tile .txt { font-size: calc(14px * var(--s)); line-height: calc(20px * var(--s)); overflow: hidden; }
+.d365-tile.focused { box-shadow: inset 0 0 0 calc(2px * var(--s)) var(--d365-accent), inset 0 0 0 calc(3px * var(--s)) #fff; }

@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { LANGS, useI18n, type Lang } from './i18n';
 
 export type Tool = 'select' | 'split';
 
@@ -27,6 +28,8 @@ type Props = {
 };
 
 export function Toolbar(p: Props) {
+  const { t: tt, lang, setLang } = useI18n();
+  const t = tt.toolbar;
   const fileRef = useRef<HTMLInputElement>(null);
   const projRef = useRef<HTMLInputElement>(null);
   const pick = (cb: (f: File) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,21 +40,21 @@ export function Toolbar(p: Props) {
   return (
     <header className="toolbar">
       <h1>D365 Mockup</h1>
-      <button onClick={p.onNew}>Ny</button>
-      <button onClick={() => fileRef.current?.click()}>Öppna bild…</button>
+      <button onClick={p.onNew}>{t.new}</button>
+      <button onClick={() => fileRef.current?.click()}>{t.openImage}</button>
       <input ref={fileRef} type="file" accept="image/*" hidden data-testid="file-input" onChange={pick(p.onOpenFile)} />
-      <button onClick={() => projRef.current?.click()} title="Öppna en sparad mockup (.d365mock.json)">
-        Öppna projekt…
+      <button onClick={() => projRef.current?.click()} title={t.openProjectTitle}>
+        {t.openProject}
       </button>
       <input ref={projRef} type="file" accept=".json,application/json" hidden data-testid="project-input" onChange={pick(p.onOpenProject)} />
-      <button onClick={p.onSaveProject} disabled={!p.hasImage} title="Spara mockupen som fil för att redigera senare">
-        Spara projekt
+      <button onClick={p.onSaveProject} disabled={!p.hasImage} title={t.saveProjectTitle}>
+        {t.saveProject}
       </button>
       <span className="sep" />
-      <button onClick={p.onUndo} disabled={!p.canUndo} title="Ångra (Ctrl+Z)">
+      <button onClick={p.onUndo} disabled={!p.canUndo} title={t.undo}>
         ↶
       </button>
-      <button onClick={p.onRedo} disabled={!p.canRedo} title="Gör om (Ctrl+Y)">
+      <button onClick={p.onRedo} disabled={!p.canRedo} title={t.redo}>
         ↷
       </button>
       <span className="sep" />
@@ -59,35 +62,49 @@ export function Toolbar(p: Props) {
         className={p.tool === 'split' ? 'active' : ''}
         disabled={!p.hasImage}
         onClick={() => p.setTool(p.tool === 'split' ? 'select' : 'split')}
-        title="Klicka i bilden där ett tomt utrymme ska infogas (G)"
+        title={t.insertGapTitle}
       >
-        ⇕ Infoga glapp
+        ⇕ {t.insertGap}
       </button>
-      <label className="tb-check" title="Visa röda ramar och callouts – styr även exporten">
+      <label className="tb-check" title={t.marksTitle}>
         <input type="checkbox" data-testid="show-marks" checked={p.showMarks} onChange={(e) => p.onShowMarks(e.target.checked)} />
-        Markeringar
+        {t.marks}
       </label>
       <span className="sep" />
-      <button onClick={p.onZoomOut} disabled={!p.hasImage} title="Zooma ut (Ctrl+scroll)">
+      <button onClick={p.onZoomOut} disabled={!p.hasImage} title={t.zoomOut}>
         −
       </button>
       <span className="zoom-label">{Math.round(p.zoom * 100)} %</span>
-      <button onClick={p.onZoomIn} disabled={!p.hasImage} title="Zooma in (Ctrl+scroll)">
+      <button onClick={p.onZoomIn} disabled={!p.hasImage} title={t.zoomIn}>
         +
       </button>
       <button onClick={p.onZoomFit} disabled={!p.hasImage}>
-        Anpassa
+        {t.fit}
       </button>
-      <button onClick={p.onZoomPixel} disabled={!p.hasImage} title="En bildpixel = en skärmpixel">
+      <button onClick={p.onZoomPixel} disabled={!p.hasImage} title={t.pixelTitle}>
         1:1
       </button>
       <span className="spacer" />
-      <button onClick={p.onCopy} disabled={!p.hasImage || p.busy} title="Kopiera bilden till urklipp (klistra in i Word)">
-        Kopiera bild
+      <button onClick={p.onCopy} disabled={!p.hasImage || p.busy} title={t.copyTitle}>
+        {t.copy}
       </button>
-      <button className="primary" onClick={p.onExport} disabled={!p.hasImage || p.busy} title="Spara som PNG i full upplösning">
-        Exportera PNG
+      <button className="primary" onClick={p.onExport} disabled={!p.hasImage || p.busy} title={t.exportTitle}>
+        {t.export}
       </button>
+      <select
+        className="lang"
+        data-testid="lang"
+        value={lang}
+        title={t.language}
+        aria-label={t.language}
+        onChange={(e) => setLang(e.target.value as Lang)}
+      >
+        {(Object.keys(LANGS) as Lang[]).map((l) => (
+          <option key={l} value={l}>
+            {LANGS[l].langName}
+          </option>
+        ))}
+      </select>
     </header>
   );
 }

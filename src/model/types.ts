@@ -12,7 +12,10 @@ export type ElementType =
   | 'grid'
   | 'actionButton'
   | 'tab'
-  | 'label';
+  | 'label'
+  | 'navPane'
+  | 'menuTree'
+  | 'tile';
 
 /**
  * Hur ett glapp fylls:

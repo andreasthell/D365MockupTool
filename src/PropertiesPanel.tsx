@@ -1,5 +1,6 @@
 import type { MockElement, Project, Split, SplitFill } from './model/types';
 import { ElementProperties } from './ElementProperties';
+import { useT } from './i18n';
 
 type Props = {
   project: Project;
@@ -26,6 +27,8 @@ const SCALES = [1, 1.25, 1.5, 1.75, 2];
 
 export function PropertiesPanel(p: Props) {
   const { project, split, element } = p;
+  const tAll = useT();
+  const t = tAll.panel;
   return (
     <aside className="properties">
       {element ? (
@@ -41,13 +44,13 @@ export function PropertiesPanel(p: Props) {
         />
       ) : split ? (
         <>
-          <p className="panel-title">Glapp</p>
+          <p className="panel-title">{t.gap}</p>
           <label className="prop">
-            <span>Snitt vid bildrad</span>
+            <span>{t.cutAt}</span>
             <input value={split.y} readOnly />
           </label>
           <label className="prop">
-            <span>Höjd (px)</span>
+            <span>{t.heightPx}</span>
             <input
               type="number"
               data-testid="gap-height"
@@ -58,7 +61,7 @@ export function PropertiesPanel(p: Props) {
             />
           </label>
           <label className="prop">
-            <span>Fyllning</span>
+            <span>{t.fill}</span>
             <select
               value={split.fill.mode}
               onChange={(e) =>
@@ -68,13 +71,13 @@ export function PropertiesPanel(p: Props) {
                 )
               }
             >
-              <option value="row">Sträck ut en bildrad</option>
-              <option value="color">Enfärgad</option>
+              <option value="row">{t.fillRow}</option>
+              <option value="color">{t.fillColor}</option>
             </select>
           </label>
           {split.fill.mode === 'row' && (
             <label className="prop">
-              <span>Källrad (bildrad som sträcks ut)</span>
+              <span>{t.sourceRow}</span>
               <input
                 type="number"
                 min={0}
@@ -91,7 +94,7 @@ export function PropertiesPanel(p: Props) {
           )}
           {split.fill.mode === 'color' && (
             <label className="prop">
-              <span>Färg</span>
+              <span>{t.color}</span>
               <input
                 type="color"
                 value={split.fill.color}
@@ -100,21 +103,21 @@ export function PropertiesPanel(p: Props) {
             </label>
           )}
           <button className="danger" onClick={() => p.onRemoveSplit(split.id)}>
-            Ta bort glapp (Del)
+            {t.removeGap}
           </button>
-          <p className="hint">Dra i nederkanten av glappet för att ändra höjden. Element nedanför flyttas med.</p>
+          <p className="hint">{t.gapHint}</p>
         </>
       ) : (
         <>
-          <p className="panel-title">Mockup</p>
+          <p className="panel-title">{t.mockup}</p>
           {project.background ? (
             <>
               <label className="prop">
-                <span>Bild</span>
+                <span>{t.image}</span>
                 <input value={`${project.background.width} × ${project.background.height} px`} readOnly />
               </label>
               <label className="prop">
-                <span>Skalning (Windows)</span>
+                <span>{t.scale}</span>
                 <select value={project.scale} onChange={(e) => p.onScale(Number(e.target.value))}>
                   {SCALES.map((s) => (
                     <option key={s} value={s}>
@@ -124,31 +127,28 @@ export function PropertiesPanel(p: Props) {
                 </select>
                 {p.scaleSource && p.scaleSource !== 'manual' && (
                   <span className={'prop-hint' + (p.scaleSource === 'screen' ? ' warn' : '')}>
-                    {p.scaleSource === 'dpi' && 'Avläst från bildens DPI.'}
-                    {p.scaleSource === 'topbar' && 'Avläst från höjden på D365:s topprad.'}
-                    {p.scaleSource === 'screen' &&
-                      'Antagen från din skärms skalning – kontrollera att en ny komponent blir lika stor som motsvarande i bilden.'}
+                    {p.scaleSource === 'dpi' && t.scaleDpi}
+                    {p.scaleSource === 'topbar' && t.scaleTopbar}
+                    {p.scaleSource === 'screen' && t.scaleScreen}
                   </span>
                 )}
                 {project.elements.length > 0 && (
-                  <span className="prop-hint">Ändrad skalning påverkar nya komponenters storlek och alla komponenters text och mått.</span>
+                  <span className="prop-hint">{t.scaleChanged}</span>
                 )}
               </label>
               <label className="prop">
-                <span>Temafärg (accent)</span>
+                <span>{t.accent}</span>
                 <input type="color" value={project.theme.accent} onChange={(e) => p.onAccent(e.target.value)} />
               </label>
-              <p className="hint">
-                Välj <strong>Infoga glapp</strong> (G) och klicka i bilden där det nya innehållet ska in. Dra sedan in komponenter från paletten.
-              </p>
+              <p className="hint">{t.startHint(tAll.toolbar.insertGap)}</p>
             </>
           ) : (
-            <p className="hint">Klistra in eller öppna en skärmdump för att börja.</p>
+            <p className="hint">{t.noImage}</p>
           )}
         </>
       )}
       {!p.autosaveOk && (
-        <p className="warn">Autosparning misslyckades – bilden är troligen för stor för webbläsarens lagring.</p>
+        <p className="warn">{t.autosaveFailed}</p>
       )}
     </aside>
   );

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ElementType, MockElement, Project } from '../model/types';
+import type { MockElement, Project } from '../model/types';
 import { canvasHeight, canvasToImageY, segments, sortedSplits, splitCanvasY } from '../model/project';
 import { SplitGap } from './SplitGap';
 import type { Tool } from '../Toolbar';
 import { ElementView } from './ElementView';
-import { DND_TYPE } from '../Palette';
+import type { DropPreview } from '../paletteDrag';
+import { REGISTRY } from '../d365/registry';
+import { useT } from '../i18n';
 import type { Selection } from '../selection';
 
 type Props = {
@@ -15,7 +17,8 @@ type Props = {
   tool: Tool;
   selection: Selection;
   onSelect: (sel: Selection) => void;
-  onDropElement: (type: ElementType, x: number, y: number) => void;
+  /** Komponent som dras från paletten: visas där den hamnar */
+  dropPreview: DropPreview | null;
   onElementChange: (id: string, patch: Partial<MockElement>) => void;
   onInsertSplit: (imageY: number) => void;
   onResizeSplit: (id: string, height: number) => void;
@@ -28,6 +31,7 @@ type Props = {
  */
 export function CanvasArea(p: Props) {
   const { project, zoom } = p;
+  const t = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<{ canvasY: number; imageY: number } | null>(null);
@@ -73,11 +77,11 @@ export function CanvasArea(p: Props) {
     return (
       <div ref={wrapRef} className={'canvas-scroll empty' + (dragOver ? ' drag-over' : '')} {...dropProps}>
         <div className="placeholder">
-          <strong>Klistra in en skärmdump (Ctrl+V)</strong>
+          <strong>{t.canvas.pasteTitle}</strong>
           <br />
-          eller dra in en bildfil hit.
+          {t.canvas.orDrop}
           <br />
-          <small>Bilden stannar i din webbläsare – inget skickas någonstans.</small>
+          <small>{t.canvas.privacy}</small>
         </div>
       </div>
     );
@@ -111,21 +115,6 @@ export function CanvasArea(p: Props) {
             } else if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) {
               p.onSelect(null);
             }
-          }}
-          onDragOver={(e) => {
-            if (e.dataTransfer.types.includes(DND_TYPE)) {
-              e.preventDefault();
-              e.stopPropagation();
-              e.dataTransfer.dropEffect = 'copy';
-            }
-          }}
-          onDrop={(e) => {
-            const t = e.dataTransfer.getData(DND_TYPE) as ElementType;
-            if (!t) return;
-            e.preventDefault();
-            e.stopPropagation();
-            const c = toCanvas(e.clientX, e.clientY);
-            p.onDropElement(t, c.x, c.y);
           }}
         >
           {segments(project).map((s) => (
@@ -167,13 +156,28 @@ export function CanvasArea(p: Props) {
             />
           ))}
 
+          {p.dropPreview && <DropGhost pv={p.dropPreview} zoom={zoom} />}
+
           {splitMode && hover && (
             <div className="split-guide" style={{ top: hover.canvasY - 0.5 }}>
-              <span style={{ transform: `scale(${1 / zoom})` }}>Infoga glapp vid y = {hover.imageY}</span>
+              <span style={{ transform: `scale(${1 / zoom})` }}>{t.canvas.insertGapAt(hover.imageY)}</span>
             </div>
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Halvgenomskinlig förhandsvisning av en komponent som dras in från paletten. */
+function DropGhost({ pv, zoom }: { pv: DropPreview; zoom: number }) {
+  const def = REGISTRY[pv.type];
+  return (
+    <div className="drag-ghost" data-testid="drop-preview" style={{ left: pv.x, top: pv.y, width: pv.w, height: pv.h }}>
+      <def.Component props={def.defaults} w={pv.w} h={pv.h} />
+      <span className="drag-ghost-pos" style={{ transform: `scale(${1 / zoom})` }}>
+        {pv.x}, {pv.y}
+      </span>
     </div>
   );
 }
