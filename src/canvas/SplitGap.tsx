@@ -35,6 +35,7 @@ export function SplitGap({ split, img, top, width, zoom, selected, interactive, 
   const startResize = (e: React.PointerEvent) => {
     e.stopPropagation();
     e.preventDefault();
+    (document.activeElement as HTMLElement | null)?.blur?.();
     onSelect();
     const startY = e.clientY;
     const startH = split.height;

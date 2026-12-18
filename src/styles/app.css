@@ -53,3 +53,34 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .split-guide span { position: absolute; left: 8px; top: 4px; transform-origin: 0 0; background: #d13438; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
 
 .toast { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: #a4262c; color: #fff; padding: 8px 14px; border-radius: 4px; cursor: pointer; }
+
+/* Element på canvasen */
+.el { position: absolute; cursor: move; }
+.el.passive { pointer-events: none; }
+.el:not(.passive):hover { outline: 1px dashed rgba(15,108,189,.5); outline-offset: 1px; }
+.el.selected { outline: 1px solid #0f6cbd; outline-offset: 1px; z-index: 10; }
+.el .handle { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; background: #fff; border: 1px solid #0f6cbd; box-sizing: border-box; z-index: 11; transform-origin: 50% 50%; }
+.el .h-nw { left: 0; top: 0; cursor: nwse-resize; }
+.el .h-n { left: 50%; top: 0; cursor: ns-resize; }
+.el .h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.el .h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.el .h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.el .h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.el .h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.el .h-w { left: 0; top: 50%; cursor: ew-resize; }
+
+/* Palett */
+.palette-list { list-style: none; margin: 8px 0 12px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.palette-list button { width: 100%; text-align: left; font: inherit; padding: 6px 8px; background: #fff; border: 1px solid #ddd; border-radius: 4px; cursor: grab; }
+.palette-list button:hover:not(:disabled) { border-color: #0f6cbd; background: #f3f8fd; }
+.palette-list button:disabled { opacity: .5; cursor: default; }
+
+/* Egenskapspanel */
+.prop textarea { font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 4px 6px; border: 1px solid #bbb; border-radius: 3px; resize: vertical; }
+.prop.check { flex-direction: row; align-items: center; gap: 6px; }
+.prop.check span { color: #333; font-size: 13px; }
+.prop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.prop-hint { color: #888; font-size: 11px; line-height: 1.35; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.btn-row button, button.plain { font: inherit; padding: 4px 10px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
+.btn-row button:hover, button.plain:hover { border-color: #0f6cbd; }

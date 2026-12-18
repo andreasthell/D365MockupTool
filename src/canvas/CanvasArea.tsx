@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Project } from '../model/types';
+import type { ElementType, MockElement, Project } from '../model/types';
 import { canvasHeight, canvasToImageY, segments, sortedSplits, splitCanvasY } from '../model/project';
 import { SplitGap } from './SplitGap';
 import type { Tool } from '../Toolbar';
+import { ElementView } from './ElementView';
+import { DND_TYPE } from '../Palette';
+import type { Selection } from '../selection';
 
 type Props = {
   project: Project;
@@ -10,8 +13,10 @@ type Props = {
   zoom: number;
   onZoomStep: (dir: 1 | -1) => void;
   tool: Tool;
-  selectedSplitId: string | null;
-  onSelectSplit: (id: string | null) => void;
+  selection: Selection;
+  onSelect: (sel: Selection) => void;
+  onDropElement: (type: ElementType, x: number, y: number) => void;
+  onElementChange: (id: string, patch: Partial<MockElement>) => void;
   onInsertSplit: (imageY: number) => void;
   onResizeSplit: (id: string, height: number) => void;
   onDropFile: (f: File) => void;
@@ -41,10 +46,11 @@ export function CanvasArea(p: Props) {
     return () => el.removeEventListener('wheel', onWheel);
   }, [p.onZoomStep]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const toCanvasY = (clientY: number) => {
+  const toCanvas = (clientX: number, clientY: number) => {
     const r = stageRef.current!.getBoundingClientRect();
-    return (clientY - r.top) / zoom;
+    return { x: (clientX - r.left) / zoom, y: (clientY - r.top) / zoom };
   };
+  const toCanvasY = (clientY: number) => toCanvas(0, clientY).y;
 
   const dropProps = {
     onDragOver: (e: React.DragEvent) => {
@@ -87,7 +93,7 @@ export function CanvasArea(p: Props) {
           ref={stageRef}
           className={'stage' + (splitMode ? ' split-mode' : '')}
           data-testid="stage"
-          style={{ width: bg.width, height: H, transform: `scale(${zoom})` }}
+          style={{ width: bg.width, height: H, transform: `scale(${zoom})`, '--s': project.scale, '--d365-accent': project.theme.accent, '--d365-accent-light': `color-mix(in srgb, ${project.theme.accent} 18%, white)` } as React.CSSProperties}
           onMouseMove={(e) => {
             if (!splitMode) return;
             const cy = toCanvasY(e.clientY);
@@ -102,8 +108,23 @@ export function CanvasArea(p: Props) {
               if (iy !== null && iy > 0 && iy < bg.height) p.onInsertSplit(Math.round(iy));
               setHover(null);
             } else if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg) {
-              p.onSelectSplit(null);
+              p.onSelect(null);
             }
+          }}
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes(DND_TYPE)) {
+              e.preventDefault();
+              e.stopPropagation();
+              e.dataTransfer.dropEffect = 'copy';
+            }
+          }}
+          onDrop={(e) => {
+            const t = e.dataTransfer.getData(DND_TYPE) as ElementType;
+            if (!t) return;
+            e.preventDefault();
+            e.stopPropagation();
+            const c = toCanvas(e.clientX, e.clientY);
+            p.onDropElement(t, c.x, c.y);
           }}
         >
           {segments(project).map((s) => (
@@ -125,10 +146,22 @@ export function CanvasArea(p: Props) {
               top={splitCanvasY(project, s)}
               width={bg.width}
               zoom={zoom}
-              selected={s.id === p.selectedSplitId}
+              selected={p.selection?.kind === 'split' && s.id === p.selection.id}
               interactive={!splitMode}
-              onSelect={() => p.onSelectSplit(s.id)}
+              onSelect={() => p.onSelect({ kind: 'split', id: s.id })}
               onResize={(h) => p.onResizeSplit(s.id, h)}
+            />
+          ))}
+
+          {project.elements.map((el) => (
+            <ElementView
+              key={el.id}
+              el={el}
+              zoom={zoom}
+              selected={p.selection?.kind === 'element' && p.selection.id === el.id}
+              interactive={!splitMode}
+              onSelect={() => p.onSelect({ kind: 'element', id: el.id })}
+              onChange={(patch) => p.onElementChange(el.id, patch)}
             />
           ))}
 

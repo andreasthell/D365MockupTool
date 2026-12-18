@@ -1,8 +1,16 @@
-import type { Project, Split, SplitFill } from './model/types';
+import type { MockElement, Project, Split, SplitFill } from './model/types';
+import { ElementProperties } from './ElementProperties';
 
 type Props = {
   project: Project;
   split: Split | null;
+  element: MockElement | null;
+  onElementChange: (id: string, patch: Partial<MockElement>) => void;
+  onElementProp: (id: string, key: string, value: unknown) => void;
+  onDuplicate: (id: string) => void;
+  onReorder: (id: string, where: 'front' | 'back') => void;
+  onRemoveElement: (id: string) => void;
+  onAccent: (c: string) => void;
   autosaveOk: boolean;
   onScale: (s: number) => void;
   onResizeSplit: (id: string, h: number) => void;
@@ -16,10 +24,20 @@ type Props = {
 const SCALES = [1, 1.25, 1.5, 1.75, 2];
 
 export function PropertiesPanel(p: Props) {
-  const { project, split } = p;
+  const { project, split, element } = p;
   return (
     <aside className="properties">
-      {split ? (
+      {element ? (
+        <ElementProperties
+          key={element.id}
+          el={element}
+          onChange={(patch) => p.onElementChange(element.id, patch)}
+          onProp={(k, v) => p.onElementProp(element.id, k, v)}
+          onDuplicate={() => p.onDuplicate(element.id)}
+          onReorder={(w) => p.onReorder(element.id, w)}
+          onRemove={() => p.onRemoveElement(element.id)}
+        />
+      ) : split ? (
         <>
           <p className="panel-title">Glapp</p>
           <label className="prop">
@@ -103,8 +121,12 @@ export function PropertiesPanel(p: Props) {
                   ))}
                 </select>
               </label>
+              <label className="prop">
+                <span>Temafärg (accent)</span>
+                <input type="color" value={project.theme.accent} onChange={(e) => p.onAccent(e.target.value)} />
+              </label>
               <p className="hint">
-                Välj <strong>Infoga glapp</strong> (G) och klicka i bilden där det nya innehållet ska in.
+                Välj <strong>Infoga glapp</strong> (G) och klicka i bilden där det nya innehållet ska in. Dra sedan in komponenter från paletten.
               </p>
             </>
           ) : (

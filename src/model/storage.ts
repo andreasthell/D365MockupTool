@@ -12,6 +12,8 @@ export const loadAutosave = (): Project => {
     if (p?.version !== 1) return emptyProject();
     // Äldre glapp utan fill
     p.splits = (p.splits ?? []).map((s) => ({ ...s, fill: s.fill ?? { mode: 'row' } }));
+    if (p.theme?.accent === '#0f6cbd') p.theme = { ...p.theme, accent: '#2266e3' }; // gammal standard
+    p.elements = p.elements ?? [];
     return p;
   } catch {
     return emptyProject();

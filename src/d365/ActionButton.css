@@ -1,0 +1,7 @@
+.d365-action {
+  display: inline-flex; align-items: center; gap: calc(6px * var(--s));
+  height: 100%; font-size: calc(14px * var(--s)); white-space: nowrap;
+}
+.d365-action svg { width: calc(16px * var(--s)); height: calc(16px * var(--s)); color: var(--d365-accent); flex: none; }
+.d365-action.disabled { color: #a19f9d; }
+.d365-action.disabled svg { color: #a19f9d; }
