@@ -3,18 +3,26 @@ import { emptyProject } from './project-defaults';
 
 const KEY = 'd365mock.project.v1';
 
+/** Kontrollera och komplettera ett inläst projekt. Kastar fel om det inte är ett D365 Mockup-projekt. */
+export const normalizeProject = (raw: unknown): Project => {
+  const p = raw as Project;
+  if (!p || typeof p !== 'object' || p.version !== 1 || !Array.isArray(p.splits) || !Array.isArray(p.elements ?? [])) {
+    throw new Error('Filen är inte ett D365 Mockup-projekt');
+  }
+  p.splits = p.splits.map((s) => ({ ...s, fill: s.fill ?? { mode: 'row' } }));
+  if (p.theme?.accent === '#0f6cbd') p.theme = { ...p.theme, accent: '#2266e3' }; // gammal standard
+  p.theme = p.theme ?? { accent: '#2266e3' };
+  p.elements = p.elements ?? [];
+  p.scale = p.scale || 1;
+  return p;
+};
+
 /** Läs autosparat projekt. Allt sker lokalt i webbläsaren. */
 export const loadAutosave = (): Project => {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return emptyProject();
-    const p = JSON.parse(raw) as Project;
-    if (p?.version !== 1) return emptyProject();
-    // Äldre glapp utan fill
-    p.splits = (p.splits ?? []).map((s) => ({ ...s, fill: s.fill ?? { mode: 'row' } }));
-    if (p.theme?.accent === '#0f6cbd') p.theme = { ...p.theme, accent: '#2266e3' }; // gammal standard
-    p.elements = p.elements ?? [];
-    return p;
+    return normalizeProject(JSON.parse(raw));
   } catch {
     return emptyProject();
   }

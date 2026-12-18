@@ -91,6 +91,7 @@ export function CanvasArea(p: Props) {
       <div className="stage-outer" style={{ width: bg.width * zoom, height: H * zoom }}>
         <div
           ref={stageRef}
+          id="stage"
           className={'stage' + (splitMode ? ' split-mode' : '')}
           data-testid="stage"
           style={{ width: bg.width, height: H, transform: `scale(${zoom})`, '--s': project.scale, '--d365-accent': project.theme.accent, '--d365-accent-light': `color-mix(in srgb, ${project.theme.accent} 18%, white)` } as React.CSSProperties}
@@ -160,6 +161,7 @@ export function CanvasArea(p: Props) {
               zoom={zoom}
               selected={p.selection?.kind === 'element' && p.selection.id === el.id}
               interactive={!splitMode}
+              showMarks={project.showMarks !== false}
               onSelect={() => p.onSelect({ kind: 'element', id: el.id })}
               onChange={(patch) => p.onElementChange(el.id, patch)}
             />

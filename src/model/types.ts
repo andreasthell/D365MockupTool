@@ -51,4 +51,6 @@ export type Project = {
   theme: { accent: string };
   splits: Split[];
   elements: MockElement[];
+  /** Visa röda ramar och callouts (även i export). Saknas = visas. */
+  showMarks?: boolean;
 };
