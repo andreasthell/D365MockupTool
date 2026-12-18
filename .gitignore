@@ -1,0 +1,17 @@
+node_modules
+dist
+*.local
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# Hemligheter – får aldrig checkas in
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+
+# Osuddade skärmdumpar / kunddata – arbeta här, checka bara in rensade bilder i docs/reference/
+docs/reference/private/
+*.d365mock.json
