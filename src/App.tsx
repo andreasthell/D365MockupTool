@@ -2,21 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CanvasArea } from './canvas/CanvasArea';
 import { Toolbar, type Tool } from './Toolbar';
 import { PropertiesPanel } from './PropertiesPanel';
-import type { ElementType, Project, SplitFill } from './model/types';
+import type { ElementType, MockElement, Project, SplitFill } from './model/types';
 import { emptyProject } from './model/project-defaults';
 import { insertSplit, removeSplit, resizeSplit, setSplitFill } from './model/project';
 import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from './model/storage';
 import { copyPng, download, renderPng, stamp } from './export';
 import { canvasHeight } from './model/project';
 import { useHistory } from './model/history';
-import { addElement, createElement, duplicateElement, moveElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
+import { addElement, alignElements, createElement, duplicateElements, moveElement, removeElement, removeElements, reorderElement, setElementProp, updateElement, updateElements } from './model/elements';
 import { DrawBar } from './draw/DrawBar';
 import { DEFAULT_STYLE, textElement, type DrawStyle, type DrawTool } from './draw/model';
 import { LayersPanel } from './LayersPanel';
 import { Palette } from './Palette';
 import { useT } from './i18n';
 import { FloatingGhost, usePaletteDrag } from './paletteDrag';
-import type { Selection } from './selection';
+import { selIds, selectElements, toggleInSelection, type Selection } from './selection';
 import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor, type ScaleSource } from './canvas/image';
 
 const DEFAULT_GAP = 120;
@@ -132,6 +132,7 @@ export function App() {
         return;
       }
       const sel = selection;
+      const ids = selIds(sel);
       const mod = e.ctrlKey || e.metaKey;
       if (mod && e.key.toLowerCase() === 'z') {
         e.preventDefault();
@@ -150,22 +151,26 @@ export function App() {
         setSelection(null);
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) {
         e.preventDefault();
-        setProject((p) => (sel.kind === 'split' ? removeSplit(p, sel.id) : removeElement(p, sel.id)));
+        setProject((p) => (sel.kind === 'split' ? removeSplit(p, sel.id) : removeElements(p, sel.ids)));
         setSelection(null);
-      } else if (sel?.kind === 'element' && e.key.startsWith('Arrow')) {
+      } else if (ids.length && e.key.startsWith('Arrow')) {
         e.preventDefault();
         const step = e.shiftKey ? 1 : 4;
         const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
         const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
         setProject((p) => {
-          const el = p.elements.find((x) => x.id === sel.id);
-          return el ? updateElement(p, sel.id, { x: Math.max(0, el.x + dx), y: Math.max(0, el.y + dy) }) : p;
-        }, `geom:${sel.id}`);
-      } else if (sel?.kind === 'element' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+          const patches: Record<string, Partial<MockElement>> = {};
+          for (const el of p.elements) if (ids.includes(el.id)) patches[el.id] = { x: Math.max(0, el.x + dx), y: Math.max(0, el.y + dy) };
+          return updateElements(p, patches);
+        }, `geom:${ids.join(',')}`);
+      } else if (ids.length && mod && e.key.toLowerCase() === 'd') {
         e.preventDefault();
-        const [next, copy] = duplicateElement(project, sel.id);
+        const [next, copies] = duplicateElements(project, ids);
         setProject(next);
-        if (copy) setSelection({ kind: 'element', id: copy.id });
+        setSelection(selectElements(copies));
+      } else if (mod && e.key.toLowerCase() === 'a' && project.elements.length) {
+        e.preventDefault();
+        setSelection(selectElements(project.elements.filter((x) => !x.hidden).map((x) => x.id)));
       } else if (e.key.toLowerCase() === 'g' && !e.ctrlKey && !e.metaKey && project.background) {
         setTool((t) => (t === 'split' ? 'select' : 'split'));
       }
@@ -202,7 +207,7 @@ export function App() {
     // Släppt från paletten: exakt där förhandsvisningen stod (redan snappad, eller fri med Alt)
     if (x !== undefined && y !== undefined) Object.assign(el, { x: Math.max(0, x), y: Math.max(0, y) });
     setProject((p) => addElement(p, el));
-    setSelection({ kind: 'element', id: el.id });
+    setSelection(selectElements([el.id]));
     setTool('select');
   };
 
@@ -251,7 +256,8 @@ export function App() {
   };
 
   const selectedSplit = selection?.kind === 'split' ? (project.splits.find((s) => s.id === selection.id) ?? null) : null;
-  const selectedElement = selection?.kind === 'element' ? (project.elements.find((e) => e.id === selection.id) ?? null) : null;
+  const selectedIds = selIds(selection);
+  const selectedElement = selectedIds.length === 1 ? (project.elements.find((e) => e.id === selectedIds[0]) ?? null) : null;
 
   return (
     <div className="app">
@@ -309,7 +315,7 @@ export function App() {
           selection={selection}
           onSelect={setSelection}
           dropPreview={paletteDrag.preview}
-          onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch), `geom:${id}`)}
+          onElementsChange={(patches) => setProject((p) => updateElements(p, patches), `geom:${Object.keys(patches).join(',')}`)}
           onInsertSplit={onInsertSplit}
           onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
           onDropFile={(f) => void loadBlob(f)}
@@ -317,12 +323,12 @@ export function App() {
           drawStyle={drawStyle}
           onDrawShape={(el) => {
             setProject((p) => addElement(p, el));
-            setSelection({ kind: 'element', id: el.id });
+            setSelection(selectElements([el.id]));
           }}
           onDrawText={(at) => {
             const el = textElement(at, drawStyle, project.scale);
             setProject((p) => addElement(p, el), `text:${el.id}`);
-            setSelection({ kind: 'element', id: el.id });
+            setSelection(selectElements([el.id]));
             setEditingId(el.id);
           }}
           editingId={editingId}
@@ -361,8 +367,8 @@ export function App() {
           <LayersPanel
             elements={project.elements}
             selection={selection}
-            onSelect={(id) => {
-              setSelection({ kind: 'element', id });
+            onSelect={(id, additive) => {
+              setSelection(additive ? toggleInSelection(selection, id) : selectElements([id]));
               setDrawTool(null);
               requestAnimationFrame(() =>
                 document.querySelector(`[data-el-id="${id}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }),
@@ -375,6 +381,7 @@ export function App() {
               })
             }
             onMove={(id, dir) => setProject((p) => moveElement(p, id, dir))}
+            onRename={(id, name) => setProject((p) => updateElement(p, id, { name: name.trim() || undefined }))}
             onClose={() => setLayersOpen(false)}
           />
         )}
@@ -389,14 +396,25 @@ export function App() {
         project={project}
         split={selectedSplit}
         element={selectedElement}
+        multiCount={selectedIds.length}
+        onAlign={(how) => setProject((p) => alignElements(p, selectedIds, how))}
+        onDuplicateMany={() => {
+          const [next, copies] = duplicateElements(project, selectedIds);
+          setProject(next);
+          setSelection(selectElements(copies));
+        }}
+        onRemoveMany={() => {
+          setProject((p) => removeElements(p, selectedIds));
+          setSelection(null);
+        }}
         onElementChange={(id, patch) =>
           setProject((p) => updateElement(p, id, patch), `el:${id}:${Object.keys(patch).join(',')}`)
         }
         onElementProp={(id, k, v) => setProject((p) => setElementProp(p, id, k, v), `prop:${id}:${k}`)}
         onDuplicate={(id) => {
-          const [next, copy] = duplicateElement(project, id);
+          const [next, copies] = duplicateElements(project, [id]);
           setProject(next);
-          if (copy) setSelection({ kind: 'element', id: copy.id });
+          setSelection(selectElements(copies));
         }}
         onReorder={(id, where) => setProject((p) => reorderElement(p, id, where))}
         onRemoveElement={(id) => {

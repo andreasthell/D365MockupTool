@@ -103,6 +103,11 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
   return (
     <>
       <p className="panel-title">{tAll.names[el.type]}</p>
+      <label className="prop">
+        <span>{t.name}</span>
+        <input data-testid="el-name" value={el.name ?? ''} onChange={(e) => onChange({ name: e.target.value || undefined })} />
+        <span className="prop-hint">{t.nameHint}</span>
+      </label>
       {def.specs.map(input)}
       <p className="panel-title sub">{t.marking}</p>
       <label className="prop check">
