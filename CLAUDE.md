@@ -58,3 +58,13 @@ type ElementType =
 ## Konventioner
 - Svenska i UI är OK men komponenttexter matas in av användaren (oftast engelska D365-etiketter)
 - Inga externa anrop vid körning; allt ska fungera offline efter laddning
+
+## Säkerhet – inget hemligt får läcka (gäller varje steg)
+Repot och Pages-sidan är publika. Före varje commit, push, PR, kommentar och publicering:
+- Inga nycklar, tokens, lösenord eller `.env`-filer. Appen behöver inga hemligheter alls.
+- Ingen kunddata: skärmdumpar i `docs/reference/` ska komma från demomiljö (USMF) eller vara suddade.
+  Osuddade original läggs i `docs/reference/private/` (gitignorerad). Granska varje bild innan den checkas in.
+- Inga kundnamn, interna värdnamn, miljö-URL:er eller personuppgifter (namn, e-post) i kod, commits, PR-texter eller testdata.
+- Sparade projektfiler (`*.d365mock.json`) innehåller inbäddade skärmdumpar och är gitignorerade – checka inte in dem.
+- Appen gör inga externa anrop vid körning; det som klistras in stannar i webbläsaren (localStorage).
+- CI kör gitleaks på varje push och PR. Kontrollera `git diff --cached` innan commit.

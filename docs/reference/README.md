@@ -10,4 +10,5 @@ Förslag:
 Riktlinjer:
 - Ta dem vid **100 % Windows-skalning** och ange det i filnamnet, t.ex. `fasttabs-fields_100.png`.
 - Använd en demomiljö (USMF) eller sudda ut kunddata – repot och Pages-sidan är publika.
+- Osuddade original läggs i `private/` (gitignorerad) – checka bara in rensade bilder.
 - Gärna även en uppmätt notering (fälthöjd, radhöjd i grid, avstånd mellan fält) i `measurements.md`.
