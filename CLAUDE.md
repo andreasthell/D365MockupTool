@@ -27,6 +27,7 @@ type SplitFill = { mode: 'row'; srcY?: number } | { mode: 'color'; color: string
 type Element = {
   id: string; type: ElementType; x: number; y: number; w: number; h: number;
   props: Record<string, unknown>; highlight?: boolean; callout?: number;
+  name?: string;            // eget namn i lagerlistan (annars visas innehållet)
   hidden?: boolean;          // dold via lagerlistan: ritas inte och exporteras inte
 };
 type ElementType =

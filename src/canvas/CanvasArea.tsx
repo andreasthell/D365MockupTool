@@ -3,13 +3,15 @@ import type { MockElement, Project } from '../model/types';
 import { canvasHeight, canvasToImageY, segments, sortedSplits, splitCanvasY } from '../model/project';
 import { SplitGap } from './SplitGap';
 import type { Tool } from '../Toolbar';
-import { ElementView } from './ElementView';
+import { ElementView, type Handle } from './ElementView';
+import { bounds, intersects, NO_GUIDES, SNAP_PX, snapEdge, snapLines, snapMove, type Box, type Guides } from './snap';
+import { GRID } from '../model/elements';
 import type { DropPreview } from '../paletteDrag';
 import { REGISTRY } from '../d365/registry';
 import { useT } from '../i18n';
 import { constrain, shapeElement, thin, type DrawStyle, type DrawTool, type Pt, type ShapeKind } from '../draw/model';
 import { DrawShape } from '../draw/DrawShape';
-import type { Selection } from '../selection';
+import { selIds, selectElements, toggleInSelection, type Selection } from '../selection';
 
 type Props = {
   project: Project;
@@ -21,7 +23,8 @@ type Props = {
   onSelect: (sel: Selection) => void;
   /** Komponent som dras från paletten: visas där den hamnar */
   dropPreview: DropPreview | null;
-  onElementChange: (id: string, patch: Partial<MockElement>) => void;
+  /** Live-uppdatering under flytt/storleksändring (ett eller flera element) */
+  onElementsChange: (patches: Record<string, Partial<MockElement>>) => void;
   onInsertSplit: (imageY: number) => void;
   onResizeSplit: (id: string, height: number) => void;
   onDropFile: (f: File) => void;
@@ -49,6 +52,9 @@ export function CanvasArea(p: Props) {
   const [dragOver, setDragOver] = useState(false);
   // Form som ritas just nu (förhandsvisning)
   const [draft, setDraft] = useState<MockElement | null>(null);
+  // Hjälplinjer vid fästning och rektangel vid områdesmarkering
+  const [guides, setGuides] = useState<Guides>(NO_GUIDES);
+  const [marquee, setMarquee] = useState<Box | null>(null);
 
   // Ctrl+scroll zoomar (måste vara icke-passiv för att kunna stoppa webbläsarzoom)
   useEffect(() => {
@@ -105,6 +111,115 @@ export function CanvasArea(p: Props) {
   const drawMode = !!p.drawTool;
   const selectMode = !splitMode && !drawMode;
 
+  const selected = selIds(p.selection);
+
+  /** Linjer att fästa mot: synliga element som inte flyttas just nu. */
+  const linesExcept = (ids: string[]) =>
+    snapLines(project.elements.filter((e) => !ids.includes(e.id) && !e.hidden));
+
+  /** Pekare ned på ett element: markera (Ctrl/Shift = lägg till/ta bort), flytta gruppen eller ändra storlek. */
+  const onPointerDownEl = (e: React.PointerEvent, el: MockElement, handle: Handle | null) => {
+    e.stopPropagation();
+    e.preventDefault();
+    // preventDefault stoppar fokusbytet – lämna egenskapspanelens fält så att tangentbordet når canvasen
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    if (!handle && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+      p.onSelect(toggleInSelection(p.selection, el.id));
+      return;
+    }
+    const inSel = selected.includes(el.id);
+    const ids = handle || !inSel ? [el.id] : selected;
+    if (!inSel || handle) p.onSelect(selectElements([el.id]));
+    const starts = project.elements.filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, x: x.x, y: x.y, w: x.w, h: x.h }));
+    const group = bounds(starts);
+    const lines = linesExcept(ids);
+    const th = SNAP_PX / zoom;
+    const sx = e.clientX;
+    const sy = e.clientY;
+    let moved = false;
+
+    const move = (ev: PointerEvent) => {
+      const dx = (ev.clientX - sx) / zoom;
+      const dy = (ev.clientY - sy) / zoom;
+      if (!moved && Math.hypot(dx, dy) * zoom < 2) return;
+      moved = true;
+      const free = ev.altKey;
+      if (!handle) {
+        const r = snapMove({ ...group, x: group.x + dx, y: group.y + dy }, lines, th, free);
+        const ox = Math.max(-group.x, r.x - group.x);
+        const oy = Math.max(-group.y, r.y - group.y);
+        const patches: Record<string, Partial<MockElement>> = {};
+        for (const b of starts) patches[b.id] = { x: b.x + ox, y: b.y + oy };
+        p.onElementsChange(patches);
+        setGuides(r.guides);
+        return;
+      }
+      const b = starts[0];
+      let { x, y, w, h } = b;
+      const gx: number[] = [];
+      const gy: number[] = [];
+      if (handle.includes('e')) {
+        const r = snapEdge(b.x + b.w + dx, lines.xs, th, free);
+        w = Math.max(GRID, r.v - b.x);
+        if (r.guide !== null) gx.push(r.guide);
+      }
+      if (handle.includes('s')) {
+        const r = snapEdge(b.y + b.h + dy, lines.ys, th, free);
+        h = Math.max(GRID, r.v - b.y);
+        if (r.guide !== null) gy.push(r.guide);
+      }
+      if (handle.includes('w')) {
+        const r = snapEdge(b.x + dx, lines.xs, th, free);
+        x = Math.min(b.x + b.w - GRID, Math.max(0, r.v));
+        w = b.x + b.w - x;
+        if (r.guide !== null) gx.push(r.guide);
+      }
+      if (handle.includes('n')) {
+        const r = snapEdge(b.y + dy, lines.ys, th, free);
+        y = Math.min(b.y + b.h - GRID, Math.max(0, r.v));
+        h = b.y + b.h - y;
+        if (r.guide !== null) gy.push(r.guide);
+      }
+      p.onElementsChange({ [b.id]: { x, y, w, h } });
+      setGuides({ x: gx, y: gy });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setGuides(NO_GUIDES);
+      // Klick (utan flytt) på ett element i en grupp: markera bara det
+      if (!moved && !handle && inSel && selected.length > 1) p.onSelect(selectElements([el.id]));
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
+  /** Dra på tom yta: områdesmarkering (Ctrl/Shift lägger till). Klick utan dra avmarkerar. */
+  const startMarquee = (e: React.PointerEvent) => {
+    const a = toCanvas(e.clientX, e.clientY);
+    const additive = e.ctrlKey || e.metaKey || e.shiftKey;
+    const base = additive ? selected : [];
+    let box: Box | null = null;
+    const move = (ev: PointerEvent) => {
+      const b = toCanvas(ev.clientX, ev.clientY);
+      box = { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+      if (box.w * zoom < 3 && box.h * zoom < 3) return;
+      setMarquee(box);
+      const hit = project.elements.filter((x) => !x.hidden && intersects(x, box!)).map((x) => x.id);
+      p.onSelect(selectElements([...new Set([...base, ...hit])]));
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      setMarquee(null);
+      if (!box || (box.w * zoom < 3 && box.h * zoom < 3)) {
+        if (!additive) p.onSelect(null);
+      }
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+
   const startDraw = (e: React.PointerEvent) => {
     const tool = p.drawTool;
     if (!tool || e.button !== 0) return;
@@ -154,15 +269,20 @@ export function CanvasArea(p: Props) {
             setHover(iy === null ? null : { canvasY: cy, imageY: Math.round(iy) });
           }}
           onMouseLeave={() => setHover(null)}
-          onPointerDown={startDraw}
+          onPointerDown={(e) => {
+            if (drawMode) return startDraw(e);
+            if (selectMode && e.button === 0 && (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg)) {
+              e.preventDefault();
+              (document.activeElement as HTMLElement | null)?.blur?.();
+              startMarquee(e);
+            }
+          }}
           onMouseDown={(e) => {
             if (e.button !== 0) return;
             if (splitMode) {
               const iy = canvasToImageY(project, toCanvasY(e.clientY));
               if (iy !== null && iy > 0 && iy < bg.height) p.onInsertSplit(Math.round(iy));
               setHover(null);
-            } else if (!drawMode && (e.target === e.currentTarget || (e.target as HTMLElement).dataset.bg)) {
-              p.onSelect(null);
             }
           }}
         >
@@ -197,11 +317,11 @@ export function CanvasArea(p: Props) {
               key={el.id}
               el={el}
               zoom={zoom}
-              selected={p.selection?.kind === 'element' && p.selection.id === el.id}
+              selected={selected.includes(el.id)}
+              handles={selected.length === 1}
               interactive={selectMode}
               showMarks={project.showMarks !== false}
-              onSelect={() => p.onSelect({ kind: 'element', id: el.id })}
-              onChange={(patch) => p.onElementChange(el.id, patch)}
+              onPointerDownEl={(e, h) => onPointerDownEl(e, el, h)}
               editing={p.editingId === el.id}
               onStartEdit={() => p.onStartEdit(el.id)}
               onEditText={(text, h) => p.onEditText(el.id, text, h)}
@@ -216,6 +336,20 @@ export function CanvasArea(p: Props) {
           )}
 
           {p.dropPreview && <DropGhost pv={p.dropPreview} zoom={zoom} />}
+
+          {guides.x.map((x, i) => (
+            <div key={`gx${i}`} className="snap-guide v" style={{ left: x, width: 1 / zoom }} />
+          ))}
+          {guides.y.map((y, i) => (
+            <div key={`gy${i}`} className="snap-guide h" style={{ top: y, height: 1 / zoom }} />
+          ))}
+          {marquee && (
+            <div
+              className="marquee"
+              data-testid="marquee"
+              style={{ left: marquee.x, top: marquee.y, width: marquee.w, height: marquee.h, borderWidth: 1 / zoom }}
+            />
+          )}
 
           {splitMode && hover && (
             <div className="split-guide" style={{ top: hover.canvasY - 0.5 }}>

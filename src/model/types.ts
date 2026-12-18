@@ -45,6 +45,8 @@ export type MockElement = {
   props: Record<string, unknown>;
   highlight?: boolean;
   callout?: number;
+  /** Eget namn som visas i lagerlistan (annars visas innehållet) */
+  name?: string;
   /** Dold: visas inte på canvasen och kommer inte med i exporten */
   hidden?: boolean;
 };

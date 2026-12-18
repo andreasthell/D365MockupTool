@@ -167,11 +167,24 @@ body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
 .layers .eye { width: 24px; height: 24px; padding: 4px; flex: none; }
 .layers .eye svg { width: 16px; height: 16px; }
 .layers .name { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; text-align: left; padding: 4px 2px; }
-.layers .name .type { flex: none; font-weight: 600; }
-.layers .name .snip { min-width: 0; color: #616161; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layers .name .primary { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layers .name .primary.named { font-weight: 600; }
+.layers .name .type { flex: none; color: #707070; font-size: 11px; }
+.layers .rename { flex: 1; min-width: 0; font: inherit; padding: 2px 4px; border: 1px solid #0f6cbd; border-radius: 3px; }
 .layers .name .callout-no { flex: none; margin-left: auto; background: #d13438; color: #fff; border-radius: 8px; padding: 0 5px; font-size: 11px; }
 .layers .mv { width: 20px; height: 22px; padding: 0; flex: none; }
 .layers .muted, .layers .hint { margin: 6px 10px 8px; }
 .el.hidden-el > :not(.handle) { opacity: .25; }
 .el.hidden-el { outline-style: dashed !important; }
 .stage.exporting .hidden-el { display: none !important; }
+
+/* Fästlinjer och områdesmarkering */
+.snap-guide { position: absolute; z-index: 25; background: #e3008c; pointer-events: none; }
+.snap-guide.v { top: 0; bottom: 0; }
+.snap-guide.h { left: 0; right: 0; }
+.marquee { position: absolute; z-index: 26; border: 1px solid #0f6cbd; background: rgba(15, 108, 189, .08); pointer-events: none; box-sizing: border-box; }
+.icon-row { display: flex; gap: 2px; margin-bottom: 10px; }
+.icon-row .gap { width: 8px; }
+.icon-btn { width: 30px; height: 30px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; color: #242424; }
+.icon-btn:hover { background: #f3f8fd; border-color: #0f6cbd; }
+.icon-btn svg { width: 20px; height: 20px; }

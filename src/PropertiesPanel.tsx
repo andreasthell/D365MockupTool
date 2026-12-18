@@ -1,11 +1,18 @@
 import type { MockElement, Project, Split, SplitFill } from './model/types';
 import { ElementProperties } from './ElementProperties';
+import { MultiProperties } from './MultiProperties';
+import type { Align } from './model/elements';
 import { useT } from './i18n';
 
 type Props = {
   project: Project;
   split: Split | null;
   element: MockElement | null;
+  /** Antal markerade element (flera → justera/fördela) */
+  multiCount: number;
+  onAlign: (how: Align) => void;
+  onDuplicateMany: () => void;
+  onRemoveMany: () => void;
   onElementChange: (id: string, patch: Partial<MockElement>) => void;
   onElementProp: (id: string, key: string, value: unknown) => void;
   onDuplicate: (id: string) => void;
@@ -31,7 +38,9 @@ export function PropertiesPanel(p: Props) {
   const t = tAll.panel;
   return (
     <aside className="properties">
-      {element ? (
+      {p.multiCount > 1 ? (
+        <MultiProperties count={p.multiCount} onAlign={p.onAlign} onDuplicate={p.onDuplicateMany} onRemove={p.onRemoveMany} />
+      ) : element ? (
         <ElementProperties
           key={element.id}
           el={element}
