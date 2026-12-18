@@ -87,3 +87,27 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .btn-row button, button.plain { font: inherit; padding: 4px 10px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
 .btn-row button:hover, button.plain:hover { border-color: #0f6cbd; }
+
+/* Markering i FDD: röd ram och numrerad callout (ingår i export) */
+.mark-frame { position: absolute; inset: calc(-4px * var(--s)); border: calc(2px * var(--s)) solid #d13438; border-radius: calc(3px * var(--s)); pointer-events: none; z-index: 3; }
+.mark-callout {
+  position: absolute; right: calc(-16px * var(--s)); top: calc(-16px * var(--s)); z-index: 4;
+  min-width: calc(24px * var(--s)); height: calc(24px * var(--s)); padding: 0 calc(6px * var(--s)); box-sizing: border-box;
+  border-radius: calc(12px * var(--s)); background: #d13438; color: #fff;
+  font: 700 calc(13px * var(--s)) / calc(24px * var(--s)) var(--d365-font); text-align: center;
+  box-shadow: 0 0 0 calc(2px * var(--s)) #fff; pointer-events: none;
+}
+
+/* Under export: dölj all redigerings-UI */
+.stage.exporting .el, .stage.exporting .split-gap { outline: none !important; }
+.stage.exporting .handle, .stage.exporting .split-handle, .stage.exporting .split-guide { display: none !important; }
+
+.panel-title.sub { margin-top: 6px; }
+.callout-row { display: flex; align-items: flex-end; gap: 6px; }
+.callout-row .prop { flex: 1; }
+.callout-row button { height: 28px; }
+.toolbar .spacer { flex: 1; }
+.toolbar button.primary { background: #0f6cbd; border-color: #0f6cbd; }
+.toolbar button.primary:hover:not(:disabled) { background: #115ea3; }
+.toolbar label.tb-check { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.toast.ok { background: #107c10; }

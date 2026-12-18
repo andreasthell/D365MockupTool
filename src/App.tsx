@@ -5,7 +5,10 @@ import { PropertiesPanel } from './PropertiesPanel';
 import type { ElementType, Project, SplitFill } from './model/types';
 import { emptyProject } from './model/project-defaults';
 import { insertSplit, removeSplit, resizeSplit, setSplitFill } from './model/project';
-import { loadAutosave, saveAutosave } from './model/storage';
+import { loadAutosave, normalizeProject, saveAutosave } from './model/storage';
+import { copyPng, download, renderPng, stamp } from './export';
+import { canvasHeight } from './model/project';
+import { useHistory } from './model/history';
 import { addElement, createElement, duplicateElement, removeElement, reorderElement, setElementProp, updateElement } from './model/elements';
 import { Palette } from './Palette';
 import type { Selection } from './selection';
@@ -18,13 +21,17 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
 
 export function App() {
-  const [project, setProject] = useState<Project>(loadAutosave);
+  const history = useHistory<Project>(loadAutosave);
+  const project = history.state;
+  const setProject = history.set;
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [tool, setTool] = useState<Tool>('select');
   const [selection, setSelection] = useState<Selection>(null);
   const [zoom, setZoom] = useState(1);
   const [autosaveOk, setAutosaveOk] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [scaleSource, setScaleSource] = useState<ScaleSource | 'manual' | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
 
@@ -38,6 +45,12 @@ export function App() {
       alive = false;
     };
   }, [dataUrl]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   // Autospara (debounce)
   useEffect(() => {
@@ -97,6 +110,18 @@ export function App() {
         return;
       }
       const sel = selection;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) history.redo();
+        else history.undo();
+        return;
+      }
+      if (mod && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        history.redo();
+        return;
+      }
       if (e.key === 'Escape') {
         setTool('select');
         setSelection(null);
@@ -112,7 +137,7 @@ export function App() {
         setProject((p) => {
           const el = p.elements.find((x) => x.id === sel.id);
           return el ? updateElement(p, sel.id, { x: Math.max(0, el.x + dx), y: Math.max(0, el.y + dy) }) : p;
-        });
+        }, `geom:${sel.id}`);
       } else if (sel?.kind === 'element' && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
         e.preventDefault();
         const [next, copy] = duplicateElement(project, sel.id);
@@ -124,7 +149,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selection, project]);
+  }, [selection, project, history]);
 
   const stepZoom = (dir: 1 | -1) =>
     setZoom((z) => {
@@ -156,6 +181,48 @@ export function App() {
     setTool('select');
   };
 
+  const exportImage = async (mode: 'download' | 'copy') => {
+    const stage = document.getElementById('stage');
+    if (!stage || !project.background) return;
+    setBusy(true);
+    setError(null);
+    setSelection(null);
+    setTool('select');
+    try {
+      // vänta en frame så att markering/hjälplinjer hinner försvinna
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+      const blob = await renderPng(stage, project.background.width, canvasHeight(project));
+      if (mode === 'download') {
+        download(blob, `mockup_${stamp()}.png`);
+      } else {
+        await copyPng(blob);
+        setNotice('Bilden är kopierad – klistra in i dokumentet');
+      }
+    } catch (e) {
+      setError(mode === 'copy' ? 'Kunde inte kopiera till urklipp – använd Exportera PNG' : `Exporten misslyckades: ${(e as Error).message}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const saveProject = () => {
+    const blob = new Blob([JSON.stringify(project)], { type: 'application/json' });
+    download(blob, `mockup_${stamp()}.d365mock.json`);
+  };
+
+  const openProject = async (f: File) => {
+    try {
+      const p = normalizeProject(JSON.parse(await f.text()));
+      if (project.background && !confirm('Öppna projektet? Nuvarande mockup ersätts (den går att ångra).')) return;
+      setProject(p);
+      setSelection(null);
+      setScaleSource(null);
+      setZoom(fitZoom(p.background?.width));
+    } catch (e) {
+      setError((e as Error).message || 'Kunde inte läsa projektfilen');
+    }
+  };
+
   const selectedSplit = selection?.kind === 'split' ? (project.splits.find((s) => s.id === selection.id) ?? null) : null;
   const selectedElement = selection?.kind === 'element' ? (project.elements.find((e) => e.id === selection.id) ?? null) : null;
 
@@ -171,6 +238,17 @@ export function App() {
         onZoomFit={() => setZoom(fitZoom())}
         onZoomPixel={() => setZoom(1 / (window.devicePixelRatio || 1))}
         onOpenFile={(f) => void loadBlob(f)}
+        onOpenProject={(f) => void openProject(f)}
+        onSaveProject={saveProject}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        onUndo={history.undo}
+        onRedo={history.redo}
+        showMarks={project.showMarks !== false}
+        onShowMarks={(v) => setProject((p) => ({ ...p, showMarks: v }))}
+        onExport={() => void exportImage('download')}
+        onCopy={() => void exportImage('copy')}
+        busy={busy}
         onNew={() => {
           if (project.background && !confirm('Börja om? Allt i nuvarande mockup tas bort.')) return;
           setProject(emptyProject());
@@ -188,9 +266,9 @@ export function App() {
           selection={selection}
           onSelect={setSelection}
           onDropElement={(t, x, y) => onAddElement(t, x, y)}
-          onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch))}
+          onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch), `geom:${id}`)}
           onInsertSplit={onInsertSplit}
-          onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h))}
+          onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
           onDropFile={(f) => void loadBlob(f)}
         />
         {error && (
@@ -198,13 +276,16 @@ export function App() {
             {error}
           </div>
         )}
+        {notice && !error && <div className="toast ok">{notice}</div>}
       </main>
       <PropertiesPanel
         project={project}
         split={selectedSplit}
         element={selectedElement}
-        onElementChange={(id, patch) => setProject((p) => updateElement(p, id, patch))}
-        onElementProp={(id, k, v) => setProject((p) => setElementProp(p, id, k, v))}
+        onElementChange={(id, patch) =>
+          setProject((p) => updateElement(p, id, patch), `el:${id}:${Object.keys(patch).join(',')}`)
+        }
+        onElementProp={(id, k, v) => setProject((p) => setElementProp(p, id, k, v), `prop:${id}:${k}`)}
         onDuplicate={(id) => {
           const [next, copy] = duplicateElement(project, id);
           setProject(next);
@@ -215,7 +296,7 @@ export function App() {
           setProject((p) => removeElement(p, id));
           setSelection(null);
         }}
-        onAccent={(accent) => setProject((p) => ({ ...p, theme: { ...p.theme, accent } }))}
+        onAccent={(accent) => setProject((p) => ({ ...p, theme: { ...p.theme, accent } }), 'accent')}
         autosaveOk={autosaveOk}
         onScale={(scale) => {
           // Komponenternas mått skalas med; positionerna (i bildens pixlar) står kvar
@@ -227,8 +308,8 @@ export function App() {
           setScaleSource('manual');
         }}
         scaleSource={scaleSource}
-        onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h))}
-        onFill={(id, fill) => setProject((p) => setSplitFill(p, id, fill))}
+        onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
+        onFill={(id, fill) => setProject((p) => setSplitFill(p, id, fill), `fill:${id}`)}
         quietRow={(y) => (img ? findQuietRow(img, y) : y - 1)}
         imageHeight={project.background?.height ?? 0}
         sampleColor={(y) => (img ? sampleRowColor(img, y) : '#faf9f8')}

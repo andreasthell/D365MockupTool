@@ -8,10 +8,12 @@ type Props = {
   onDuplicate: () => void;
   onReorder: (where: 'front' | 'back') => void;
   onRemove: () => void;
+  /** Nästa lediga callout-nummer i mockupen */
+  nextCallout: number;
 };
 
 /** Egenskapspanel för ett element: position/storlek + typens egna egenskaper (från registry). */
-export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder, onRemove }: Props) {
+export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder, onRemove, nextCallout }: Props) {
   const def = REGISTRY[el.type];
   const v = (k: string) => el.props[k] ?? def.defaults[k];
 
@@ -91,6 +93,27 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
     <>
       <p className="panel-title">{def.name}</p>
       {def.specs.map(input)}
+      <p className="panel-title sub">Markering i FDD</p>
+      <label className="prop check">
+        <input data-testid="mark-highlight" type="checkbox" checked={!!el.highlight} onChange={(e) => onChange({ highlight: e.target.checked })} />
+        <span>Röd ram</span>
+      </label>
+      <div className="callout-row">
+        <label className="prop">
+          <span>Callout-nummer (0 = inget)</span>
+          <input
+            data-testid="mark-callout"
+            type="number"
+            min={0}
+            value={el.callout ?? 0}
+            onChange={(e) => onChange({ callout: Math.max(0, Math.round(Number(e.target.value) || 0)) || undefined })}
+          />
+        </label>
+        <button className="plain" data-testid="mark-next" onClick={() => onChange({ callout: nextCallout })} title="Sätt nästa lediga nummer">
+          Nästa ({nextCallout})
+        </button>
+      </div>
+      <p className="panel-title sub">Position och storlek</p>
       <div className="prop-grid">
         {num('x', 'X')}
         {num('y', 'Y')}

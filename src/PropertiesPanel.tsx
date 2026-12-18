@@ -37,6 +37,7 @@ export function PropertiesPanel(p: Props) {
           onDuplicate={() => p.onDuplicate(element.id)}
           onReorder={(w) => p.onReorder(element.id, w)}
           onRemove={() => p.onRemoveElement(element.id)}
+          nextCallout={Math.max(0, ...project.elements.map((e) => e.callout ?? 0)) + 1}
         />
       ) : split ? (
         <>

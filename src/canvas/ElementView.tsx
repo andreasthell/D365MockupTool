@@ -7,6 +7,7 @@ type Props = {
   zoom: number;
   selected: boolean;
   interactive: boolean;
+  showMarks: boolean;
   onSelect: () => void;
   /** Live-uppdatering under drag */
   onChange: (patch: Partial<MockElement>) => void;
@@ -16,7 +17,7 @@ const HANDLES = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'] as const;
 type Handle = (typeof HANDLES)[number];
 
 /** Ett element på canvasen: rendera D365-komponenten + markering, flytt och storleksändring (snap 4 px). */
-export function ElementView({ el, zoom, selected, interactive, onSelect, onChange }: Props) {
+export function ElementView({ el, zoom, selected, interactive, showMarks, onSelect, onChange }: Props) {
   const def = REGISTRY[el.type];
 
   const drag = (e: React.PointerEvent, handle: Handle | null) => {
@@ -69,6 +70,8 @@ export function ElementView({ el, zoom, selected, interactive, onSelect, onChang
       onPointerDown={(e) => drag(e, null)}
     >
       <def.Component props={el.props} w={el.w} h={el.h} />
+      {showMarks && el.highlight && <span className="mark-frame" />}
+      {showMarks && !!el.callout && <span className="mark-callout">{el.callout}</span>}
       {selected && interactive &&
         HANDLES.map((hd) => (
           <span
