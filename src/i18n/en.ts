@@ -61,7 +61,7 @@ export const en: Dict = {
     color: 'Color',
     removeGap: 'Remove gap (Del)',
     gapHint: 'Drag the bottom edge of the gap to change its height. Elements below move along.',
-    marking: 'Marking in FDD',
+    marking: 'Marking',
     redFrame: 'Red frame',
     callout: 'Callout number (0 = none)',
     nextCallout: (n: number) => `Next (${n})`,

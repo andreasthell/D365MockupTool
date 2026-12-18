@@ -62,7 +62,7 @@ export const sv = {
     color: 'Färg',
     removeGap: 'Ta bort glapp (Del)',
     gapHint: 'Dra i nederkanten av glappet för att ändra höjden. Element nedanför flyttas med.',
-    marking: 'Markering i FDD',
+    marking: 'Markering',
     redFrame: 'Röd ram',
     callout: 'Callout-nummer (0 = inget)',
     nextCallout: (n: number) => `Nästa (${n})`,

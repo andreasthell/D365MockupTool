@@ -88,7 +88,7 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .btn-row button, button.plain { font: inherit; padding: 4px 10px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
 .btn-row button:hover, button.plain:hover { border-color: #0f6cbd; }
 
-/* Markering i FDD: röd ram och numrerad callout (ingår i export) */
+/* Markering: röd ram och numrerad callout (ingår i export) */
 .mark-frame { position: absolute; inset: calc(-4px * var(--s)); border: calc(2px * var(--s)) solid #d13438; border-radius: calc(3px * var(--s)); pointer-events: none; z-index: 3; }
 .mark-callout {
   position: absolute; right: calc(-16px * var(--s)); top: calc(-16px * var(--s)); z-index: 4;
