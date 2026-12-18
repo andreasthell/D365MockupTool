@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { MockElement } from './model/types';
 import { selIds, type Selection } from './selection';
 import { useT } from './i18n';
+import type { RealIconName } from './d365/icons';
 
 type Props = {
   elements: MockElement[];
@@ -46,7 +47,8 @@ export function LayersPanel({ elements, selection, onSelect, onToggleHidden, onM
         {list.map((el, i) => {
           const isSel = sel.includes(el.id);
           const typeName = el.type === 'drawShape' ? tAll.draw[(el.props.kind as 'rect') ?? 'rect'] : tAll.names[el.type];
-          const primary = el.name || snippet(el) || typeName;
+          const auto = el.type === 'icon' ? (tAll.icons[el.props.icon as RealIconName] ?? '') : snippet(el);
+          const primary = el.name || auto || typeName;
           return (
             <li key={el.id} className={(isSel ? 'sel' : '') + (el.hidden ? ' off' : '')} data-testid="layer-row">
               <button
@@ -67,7 +69,7 @@ export function LayersPanel({ elements, selection, onSelect, onToggleHidden, onM
                   data-testid="layer-rename"
                   autoFocus
                   defaultValue={el.name ?? ''}
-                  placeholder={snippet(el) || typeName}
+                  placeholder={auto || typeName}
                   onBlur={(e) => {
                     onRename(el.id, e.target.value);
                     setRenaming(null);

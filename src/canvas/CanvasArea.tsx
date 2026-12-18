@@ -367,7 +367,7 @@ function DropGhost({ pv, zoom }: { pv: DropPreview; zoom: number }) {
   const def = REGISTRY[pv.type];
   return (
     <div className="drag-ghost" data-testid="drop-preview" style={{ left: pv.x, top: pv.y, width: pv.w, height: pv.h }}>
-      <def.Component props={def.defaults} w={pv.w} h={pv.h} />
+      <def.Component props={{ ...def.defaults, ...pv.props }} w={pv.w} h={pv.h} />
       <span className="drag-ghost-pos" style={{ transform: `scale(${1 / zoom})` }}>
         {pv.x}, {pv.y}
       </span>

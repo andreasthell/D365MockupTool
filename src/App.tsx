@@ -193,7 +193,7 @@ export function App() {
     setTool('select');
   };
 
-  const onAddElement = (type: ElementType, x?: number, y?: number) => {
+  const onAddElement = (type: ElementType, x?: number, y?: number, props?: Record<string, unknown>) => {
     if (!project.background) return;
     let px = x;
     let py = y;
@@ -204,6 +204,7 @@ export function App() {
       py = sc ? (sc.scrollTop + sc.clientHeight / 2) / zoom - 40 : 40;
     }
     const el = createElement(project, type, px, py);
+    if (props) el.props = { ...el.props, ...props };
     // Släppt från paletten: exakt där förhandsvisningen stod (redan snappad, eller fri med Alt)
     if (x !== undefined && y !== undefined) Object.assign(el, { x: Math.max(0, x), y: Math.max(0, y) });
     setProject((p) => addElement(p, el));
@@ -211,7 +212,7 @@ export function App() {
     setTool('select');
   };
 
-  const paletteDrag = usePaletteDrag({ project, zoom, onDrop: (t, x, y) => onAddElement(t, x, y) });
+  const paletteDrag = usePaletteDrag({ project, zoom, onDrop: (t, x, y, props) => onAddElement(t, x, y, props) });
 
   const exportImage = async (mode: 'download' | 'copy') => {
     const stage = document.getElementById('stage');
@@ -298,9 +299,9 @@ export function App() {
       />
       <Palette
         enabled={!!project.background}
-        onAdd={(t) => onAddElement(t)}
+        onAdd={(t, props) => onAddElement(t, undefined, undefined, props)}
         onDragBegin={paletteDrag.begin}
-        dragging={paletteDrag.drag?.type ?? null}
+        dragging={paletteDrag.drag?.key ?? null}
       />
       {paletteDrag.drag && !paletteDrag.preview && (
         <FloatingGhost drag={paletteDrag.drag} project={project} zoom={zoom} />

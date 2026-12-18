@@ -188,3 +188,16 @@ body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
 .icon-btn { width: 30px; height: 30px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; color: #242424; }
 .icon-btn:hover { background: #f3f8fd; border-color: #0f6cbd; }
 .icon-btn svg { width: 20px; height: 20px; }
+
+/* Ikoner i paletten och ikonväljaren */
+.pal-icons, .icon-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 3px; margin: 4px 0 8px; }
+.pal-icons button, .icon-picker button {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 5px;
+  background: #fff; border: 1px solid #ddd; border-radius: 4px; color: #2266e3; cursor: grab;
+}
+.icon-picker button { cursor: pointer; color: #242424; padding: 4px; }
+.pal-icons button svg, .icon-picker button svg { width: 100%; height: 100%; max-width: 20px; max-height: 20px; }
+.pal-icons button:hover:not(:disabled), .icon-picker button:hover { border-color: #0f6cbd; background: #f3f8fd; }
+.pal-icons button:disabled { opacity: .5; cursor: default; }
+.pal-icons button.dragging, .icon-picker button.on { border-color: #0f6cbd; background: #e8f1fb; color: #0f6cbd; }
+.icon-picker .none { font-size: 14px; color: #707070; }

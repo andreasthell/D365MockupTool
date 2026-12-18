@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ElementType } from './model/types';
 import type { Props } from './d365/props';
 import { useT } from './i18n';
+import { ICONS, ICON_NAMES } from './d365/icons';
 
 /** Exempelvärden i miniatyrerna, så att tomma fält ändå syns som det de är. */
 const PREVIEW: Partial<Record<ElementType, Props>> = {
@@ -26,10 +27,11 @@ const MAX_K = 0.8;
 
 type Props2 = {
   enabled: boolean;
-  onAdd: (t: ElementType) => void;
+  onAdd: (t: ElementType, props?: Props) => void;
   /** Starta drag (pekarhändelser) – klick utan rörelse anropar onClick */
-  onDragBegin: (t: ElementType, e: React.PointerEvent, thumb: Element | null, onClick: () => void) => void;
-  dragging: ElementType | null;
+  onDragBegin: (t: ElementType, e: React.PointerEvent, thumb: Element | null, onClick: () => void, props?: Props, key?: string) => void;
+  /** Nyckel för posten som dras (typ, eller icon:namn) */
+  dragging: string | null;
 };
 
 /** Komponentpalett med miniatyrer: dra in på canvasen, eller klicka för att lägga till mitt i vyn. */
@@ -84,6 +86,30 @@ export function Palette({ enabled, onAdd, onDragBegin, dragging }: Props2) {
           );
         })}
       </ul>
+      <p className="panel-title sub">{tr.palette.iconsTitle}</p>
+      <div className="pal-icons" data-testid="pal-icons">
+        {ICON_NAMES.map((n) => {
+          const Ic = ICONS[n];
+          const key = `icon:${n}`;
+          return (
+            <button
+              key={n}
+              disabled={!enabled}
+              draggable={false}
+              title={tr.icons[n]}
+              data-testid={`pal-icon-${n}`}
+              className={dragging === key ? 'dragging' : undefined}
+              onPointerDown={(e) => onDragBegin('icon', e, e.currentTarget, () => onAdd('icon', { icon: n }), { icon: n }, key)}
+              onClick={(e) => {
+                if (e.detail === 0) onAdd('icon', { icon: n });
+              }}
+            >
+              <Ic />
+            </button>
+          );
+        })}
+      </div>
+      {enabled && <p className="hint">{tr.palette.iconsHint}</p>}
       {enabled && (
         <p className="hint">{tr.palette.hint}</p>
       )}
