@@ -3,12 +3,53 @@
 html, body, #root { height: 100%; margin: 0; }
 body { font-family: system-ui, sans-serif; font-size: 13px; color: #222; background: #e9e9e9; }
 
-.app { display: grid; grid-template-rows: 40px 1fr; grid-template-columns: 200px 1fr 260px; height: 100%; }
-.toolbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padding: 0 12px; background: #2b2b2b; color: #fff; }
-.toolbar h1 { font-size: 14px; font-weight: 600; margin: 0 16px 0 0; }
+.app { display: grid; grid-template-rows: 44px minmax(0, 1fr); grid-template-columns: 200px minmax(0, 1fr) 260px; height: 100%; }
+
+.toolbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 0 12px; background: #2b2b2b; color: #fff; }
+.toolbar h1 { font-size: 14px; font-weight: 600; margin: 0 12px 0 0; }
+.toolbar button { background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
+.toolbar button:hover:not(:disabled) { background: #4a4a4a; }
+.toolbar button:disabled { opacity: .4; cursor: default; }
+.toolbar button.active { background: #0f6cbd; border-color: #0f6cbd; }
+.toolbar .sep { width: 1px; height: 22px; background: #555; margin: 0 6px; }
+.toolbar .zoom-label { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; }
+
 .palette, .properties { background: #fafafa; padding: 12px; overflow: auto; }
 .palette { border-right: 1px solid #ddd; }
-.properties { border-left: 1px solid #ddd; }
-.panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 0 0 8px; }
-.canvas-area { overflow: auto; display: flex; align-items: center; justify-content: center; }
-.placeholder { color: #888; text-align: center; max-width: 360px; line-height: 1.5; }
+.properties { border-left: 1px solid #ddd; display: flex; flex-direction: column; gap: 10px; }
+.panel-title { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #777; margin: 0; }
+.muted, .hint { color: #888; margin: 0; line-height: 1.45; }
+.warn { color: #a4262c; margin: 0; }
+.prop { display: flex; flex-direction: column; gap: 3px; }
+.prop span { color: #555; font-size: 12px; }
+.prop input, .prop select { font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 3px; background: #fff; }
+.prop input[readonly] { background: #f0f0f0; color: #555; }
+.prop input[type=color] { padding: 0; height: 28px; width: 60px; }
+button.danger { align-self: flex-start; background: #fff; color: #a4262c; border: 1px solid #a4262c; border-radius: 4px; padding: 4px 10px; font: inherit; cursor: pointer; }
+
+.canvas-area { position: relative; min-height: 0; }
+.canvas-scroll { position: absolute; inset: 0; overflow: auto; padding: 24px; }
+.canvas-scroll.empty { display: flex; align-items: center; justify-content: center; }
+.canvas-scroll.drag-over { outline: 3px dashed #0f6cbd; outline-offset: -8px; }
+.placeholder { color: #666; text-align: center; max-width: 380px; line-height: 1.7; }
+.placeholder small { color: #999; }
+
+.stage-outer { position: relative; margin: 0 auto; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
+.stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fff; user-select: none; }
+.stage.split-mode { cursor: row-resize; }
+.bg-segment { position: absolute; left: 0; overflow: hidden; }
+.bg-segment img { position: absolute; left: 0; display: block; max-width: none; pointer-events: none; }
+
+.split-gap { position: absolute; left: 0; cursor: pointer; }
+.split-gap canvas { display: block; width: 100%; height: 100%; }
+.split-gap.passive { pointer-events: none; }
+.split-gap:not(.passive):hover { outline: 1px dashed rgba(15,108,189,.6); outline-offset: -1px; }
+.split-gap.selected { outline: 2px solid #0f6cbd; outline-offset: -2px; }
+.split-handle { position: absolute; left: 0; right: 0; bottom: -5px; height: 10px; cursor: ns-resize; display: flex; justify-content: center; align-items: center; z-index: 2; }
+.split-handle span { width: 40px; height: 6px; border-radius: 3px; background: #0f6cbd; opacity: 0; }
+.split-gap:hover .split-handle span, .split-gap.selected .split-handle span { opacity: 1; }
+
+.split-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed #d13438; pointer-events: none; z-index: 5; }
+.split-guide span { position: absolute; left: 8px; top: 4px; transform-origin: 0 0; background: #d13438; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 3px; white-space: nowrap; }
+
+.toast { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); background: #a4262c; color: #fff; padding: 8px 14px; border-radius: 4px; cursor: pointer; }

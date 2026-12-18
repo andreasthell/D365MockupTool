@@ -14,8 +14,20 @@ export type ElementType =
   | 'tab'
   | 'label';
 
-/** Infogat glapp i bakgrundsbilden (bildkoordinater, före scale). */
-export type Split = { id: string; y: number; height: number };
+/**
+ * Hur ett glapp fylls:
+ *  - 'row': en bildrad (`srcY`, standard närmaste "lugna" rad vid snittet) sträcks ut –
+ *    ramar, kortkanter och scrollbar löper vidare
+ *  - 'color': enfärgad yta
+ */
+export type SplitFill = { mode: 'row'; srcY?: number } | { mode: 'color'; color: string };
+
+/**
+ * Infogat glapp i bakgrundsbilden.
+ * `y` är i bildkoordinater (pixelrad i originalbilden där bilden klipps),
+ * `height` i canvas-pixlar (= bildpixlar).
+ */
+export type Split = { id: string; y: number; height: number; fill: SplitFill };
 
 export type MockElement = {
   id: string;
@@ -40,12 +52,3 @@ export type Project = {
   splits: Split[];
   elements: MockElement[];
 };
-
-export const emptyProject = (): Project => ({
-  version: 1,
-  background: null,
-  scale: 1,
-  theme: { accent: '#0f6cbd' },
-  splits: [],
-  elements: [],
-});
