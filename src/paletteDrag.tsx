@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import type { ElementType, Project } from './model/types';
 import { GRID, snap } from './model/elements';
 import { REGISTRY } from './d365/registry';
+import type { Props } from './d365/props';
 
 /** Där komponenten skulle hamna om den släpps nu (canvas-koordinater). */
-export type DropPreview = { type: ElementType; x: number; y: number; w: number; h: number };
+export type DropPreview = { type: ElementType; x: number; y: number; w: number; h: number; props?: Props };
 
 type DragState = {
   type: ElementType;
+  /** Förinställda egenskaper (t.ex. vilken ikon) */
+  props?: Props;
+  /** Palettpostens nyckel – för att markera den som dras */
+  key: string;
   /** Greppunkt som andel av komponentens bredd/höjd (från miniatyren) */
   fx: number;
   fy: number;
@@ -31,14 +36,14 @@ export const elementSize = (p: Project, type: ElementType) => {
 export function usePaletteDrag(opts: {
   project: Project;
   zoom: number;
-  onDrop: (type: ElementType, x: number, y: number) => void;
+  onDrop: (type: ElementType, x: number, y: number, props?: Props) => void;
 }) {
   const [drag, setDrag] = useState<DragState | null>(null);
   const optsRef = useRef(opts);
   optsRef.current = opts;
 
   /** Anropas från palettknappens pointerdown. Klick utan rörelse → onClick. */
-  const begin = (type: ElementType, e: React.PointerEvent, thumb: Element | null, onClick: () => void) => {
+  const begin = (type: ElementType, e: React.PointerEvent, thumb: Element | null, onClick: () => void, props?: Props, itemKey: string = type) => {
     if (e.button !== 0) return;
     e.preventDefault();
     (document.activeElement as HTMLElement | null)?.blur?.();
@@ -53,7 +58,7 @@ export function usePaletteDrag(opts: {
     const move = (ev: PointerEvent) => {
       if (!started && Math.hypot(ev.clientX - sx, ev.clientY - sy) < START_PX) return;
       started = true;
-      setDrag({ type, fx, fy, clientX: ev.clientX, clientY: ev.clientY, alt: ev.altKey });
+      setDrag({ type, props, key: itemKey, fx, fy, clientX: ev.clientX, clientY: ev.clientY, alt: ev.altKey });
     };
     const finish = (ev: PointerEvent | null) => {
       window.removeEventListener('pointermove', move);
@@ -66,8 +71,8 @@ export function usePaletteDrag(opts: {
       }
       setDrag(null);
       if (!ev) return;
-      const pv = previewAt(optsRef.current, { type, fx, fy, clientX: ev.clientX, clientY: ev.clientY, alt: ev.altKey });
-      if (pv) optsRef.current.onDrop(type, pv.x, pv.y);
+      const pv = previewAt(optsRef.current, { type, props, key: itemKey, fx, fy, clientX: ev.clientX, clientY: ev.clientY, alt: ev.altKey });
+      if (pv) optsRef.current.onDrop(type, pv.x, pv.y, props);
     };
     const up = (ev: PointerEvent) => finish(ev);
     const cancel = () => finish(null);
@@ -122,7 +127,7 @@ function previewAt(o: { project: Project; zoom: number }, d: DragState): DropPre
   const maxY = Math.max(0, r.height / o.zoom - h);
   const x = Math.min(maxX, Math.max(0, round((d.clientX - r.left) / o.zoom - d.fx * w)));
   const y = Math.min(maxY, Math.max(0, round((d.clientY - r.top) / o.zoom - d.fy * h)));
-  return { type: d.type, x, y, w, h };
+  return { type: d.type, x, y, w, h, props: d.props };
 }
 
 /** Flytande förhandsvisning som följer markören utanför bilden (i aktuell zoom). */
@@ -145,7 +150,7 @@ export function FloatingGhost({ drag, project, zoom }: { drag: DragState; projec
         } as React.CSSProperties
       }
     >
-      <def.Component props={def.defaults} w={w} h={h} />
+      <def.Component props={{ ...def.defaults, ...drag.props }} w={w} h={h} />
     </div>
   );
 }

@@ -16,6 +16,7 @@ export type ElementType =
   | 'navPane'
   | 'menuTree'
   | 'tile'
+  | 'icon'
   /** Ritverktyget (inte i paletten) */
   | 'drawShape'
   | 'drawText';

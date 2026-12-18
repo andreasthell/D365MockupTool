@@ -1,6 +1,7 @@
 import type { MockElement } from './model/types';
 import { REGISTRY, type PropSpec } from './d365/registry';
 import { useT } from './i18n';
+import { ICONS, ICON_NAMES, type IconName } from './d365/icons';
 
 type Props = {
   el: MockElement;
@@ -64,6 +65,31 @@ export function ElementProperties({ el, onChange, onProp, onDuplicate, onReorder
             />
           </label>
         );
+      case 'icon': {
+        const cur = String(v(s.key) ?? 'none');
+        const names: IconName[] = s.allowNone ? ['none', ...ICON_NAMES] : ICON_NAMES;
+        return (
+          <div className="prop" key={s.key}>
+            <span>{lbl(s)}</span>
+            <div className="icon-picker" data-prop={s.key}>
+              {names.map((n) => {
+                const Ic = ICONS[n];
+                return (
+                  <button
+                    key={n}
+                    className={cur === n ? 'on' : ''}
+                    title={n === 'none' ? tAll.options.none : tAll.icons[n]}
+                    data-icon={n}
+                    onClick={() => onProp(s.key, n)}
+                  >
+                    {Ic ? <Ic /> : <span className="none">∅</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        );
+      }
       case 'color':
         return (
           <label className="prop" key={s.key}>

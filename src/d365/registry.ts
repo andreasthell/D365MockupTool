@@ -17,6 +17,7 @@ import { Label } from './Label';
 import { NavPane } from './NavPane';
 import { MenuTree } from './MenuTree';
 import { Tile } from './Tile';
+import { IconElement } from './IconElement';
 import { DrawShape } from '../draw/DrawShape';
 import { DrawText } from '../draw/DrawText';
 
@@ -28,7 +29,9 @@ export type PropSpec =
   | { key: string; label: PropLabel; kind: 'bool' }
   | { key: string; label: PropLabel; kind: 'number'; min?: number; max?: number }
   | { key: string; label: PropLabel; kind: 'select'; options: [string, OptionKey][] }
-  | { key: string; label: PropLabel; kind: 'color' };
+  | { key: string; label: PropLabel; kind: 'color' }
+  /** Ikonväljare (rutnät utan text); allowNone = alternativet "ingen ikon" */
+  | { key: string; label: PropLabel; kind: 'icon'; allowNone?: boolean };
 
 export type ComponentDef = {
   Component: ComponentType<D365Props>;
@@ -122,10 +125,7 @@ export const REGISTRY: Record<ElementType, ComponentDef> = {
     defaults: { text: 'Button', icon: 'add' },
     specs: [
       { key: 'text', label: 'text', kind: 'text' },
-      {
-        key: 'icon', label: 'icon', kind: 'select',
-        options: [['none', 'none'], ['add', 'add'], ['edit', 'edit'], ['delete', 'delete'], ['save', 'save'], ['search', 'search'], ['refresh', 'refresh']],
-      },
+      { key: 'icon', label: 'icon', kind: 'icon', allowNone: true },
       { key: 'disabled', label: 'disabled', kind: 'bool' },
     ],
   },
@@ -156,15 +156,19 @@ export const REGISTRY: Record<ElementType, ComponentDef> = {
     defaults: { text: 'Tile', icon: 'gear' },
     specs: [
       { key: 'text', label: 'text', kind: 'textarea', rows: 2 },
-      {
-        key: 'icon', label: 'icon', kind: 'select',
-        options: [
-          ['none', 'none'], ['download', 'download'], ['upload', 'upload'], ['copy', 'copy'], ['gear', 'gear'], ['list', 'list'],
-          ['key', 'key'], ['share', 'share'], ['refresh', 'refresh'], ['delete', 'delete'], ['add', 'add'], ['edit', 'edit'],
-          ['search', 'search'], ['save', 'save'], ['workspace', 'workspace'],
-        ],
-      },
+      { key: 'icon', label: 'icon', kind: 'icon', allowNone: true },
       { key: 'focused', label: 'focused', kind: 'bool' },
+    ],
+  },
+  icon: {
+    Component: IconElement, size: { w: 16, h: 16 },
+    defaults: { icon: 'add', color: 'accent' },
+    specs: [
+      { key: 'icon', label: 'icon', kind: 'icon' },
+      {
+        key: 'color', label: 'color', kind: 'select',
+        options: [['accent', 'accent'], ['text', 'text'], ['secondary', 'secondary'], ['disabled', 'disabledColor'], ['white', 'white'], ['red', 'red']],
+      },
     ],
   },
   drawShape: {

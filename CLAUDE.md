@@ -33,7 +33,7 @@ type Element = {
 type ElementType =
   | 'field' | 'lookup' | 'enum' | 'date' | 'checkbox' | 'toggle'
   | 'fieldGroup' | 'fastTab' | 'grid' | 'actionButton' | 'tab' | 'label'
-  | 'navPane' | 'menuTree' | 'tile'
+  | 'navPane' | 'menuTree' | 'tile' | 'icon'   // icon = fristående ikon (egen grupp i paletten)
   | 'drawShape' | 'drawText';   // ritverktyget (knappen Rita), inte i paletten
 ```
 

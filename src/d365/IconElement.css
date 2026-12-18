@@ -1,0 +1,9 @@
+/* Ikonen fyller elementets ruta; 16 px vid 100 % som i action pane */
+.d365-icon { position: absolute; inset: 0; display: flex; }
+.d365-icon svg { width: 100%; height: 100%; }
+.d365-icon.c-accent { color: var(--d365-accent); }
+.d365-icon.c-text { color: var(--d365-text); }
+.d365-icon.c-secondary { color: var(--d365-text-secondary); }
+.d365-icon.c-disabled { color: #a19f9d; }
+.d365-icon.c-white { color: #ffffff; }
+.d365-icon.c-red { color: #a4262c; }
