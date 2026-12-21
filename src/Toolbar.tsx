@@ -1,5 +1,6 @@
 import { useRef } from 'react';
-import { LANGS, useI18n, type Lang } from './i18n';
+import { useI18n } from './i18n';
+import { LangPicker } from './i18n/LangPicker';
 
 export type Tool = 'select' | 'split';
 
@@ -32,7 +33,7 @@ type Props = {
 };
 
 export function Toolbar(p: Props) {
-  const { t: tt, lang, setLang } = useI18n();
+  const { t: tt } = useI18n();
   const t = tt.toolbar;
   const fileRef = useRef<HTMLInputElement>(null);
   const projRef = useRef<HTMLInputElement>(null);
@@ -113,20 +114,7 @@ export function Toolbar(p: Props) {
       <button className="primary" onClick={p.onExport} disabled={!p.hasImage || p.busy} title={t.exportTitle}>
         {t.export}
       </button>
-      <select
-        className="lang"
-        data-testid="lang"
-        value={lang}
-        title={t.language}
-        aria-label={t.language}
-        onChange={(e) => setLang(e.target.value as Lang)}
-      >
-        {(Object.keys(LANGS) as Lang[]).map((l) => (
-          <option key={l} value={l}>
-            {LANGS[l].langName}
-          </option>
-        ))}
-      </select>
+      <LangPicker />
     </header>
   );
 }
