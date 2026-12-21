@@ -7,7 +7,7 @@ Allt körs i webbläsaren – inget skickas någonstans.
 
 ![Demo: glapp infogas, en FastTab och en grid med egna värden läggs till och markeras](docs/demo.gif)
 
-Prova: https://andreasthell.github.io/D365MockupTool/
+Prova: https://andreasthell.github.io/D365MockupTool/ · Demo att dela: https://andreasthell.github.io/D365MockupTool/demo/
 
 ## Utveckling
 
@@ -18,7 +18,8 @@ npm run dev
 
 ### Demo-animationen
 
-`docs/demo.gif` (README) och `public/demo.mp4` (appens startskärm) spelas in automatiskt
+`docs/demo.gif` (README), `public/demo.mp4` (startskärmen och demosidan `public/demo/`) och
+`public/demo-poster.png` (länkförhandsvisning) spelas in automatiskt
 från en USMF-skärmdump, så att de kan göras om när gränssnittet ändras:
 
 ```bash

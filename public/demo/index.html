@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>D365 Mockup – demo</title>
+    <meta name="description" content="Mock up Dynamics 365 Finance &amp; Operations forms: paste a screenshot, insert space, add D365-like components and export PNG." />
+    <meta property="og:title" content="D365 Mockup – demo" />
+    <meta property="og:description" content="Paste a screenshot, insert space, add D365-like components and export PNG. Runs in the browser." />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:url" content="https://andreasthell.github.io/D365MockupTool/demo/" />
+    <meta property="og:image" content="https://andreasthell.github.io/D365MockupTool/demo-poster.png" />
+    <meta property="og:video" content="https://andreasthell.github.io/D365MockupTool/demo.mp4" />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: #f3f2f1; color: #323130; font: 15px/1.5 'Segoe UI', 'Segoe UI Web', system-ui, -apple-system, sans-serif; }
+      h1 { margin: 0; font-size: 22px; font-weight: 600; }
+      p { margin: 0; color: #605e5c; text-align: center; max-width: 720px; }
+      video { width: auto; max-width: min(1200px, 100%); max-height: calc(100vh - 230px); height: auto; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, .1); background: #fff; }
+      a.try { display: inline-block; padding: 8px 20px; border-radius: 4px; background: #0f6cbd; color: #fff; text-decoration: none; font-weight: 600; }
+      a.try:hover { background: #115ea3; }
+      small { color: #8a8886; }
+    </style>
+  </head>
+  <body>
+    <h1 data-i18n="title">D365 Mockup</h1>
+    <p data-i18n="lead">Mock up Dynamics 365 Finance &amp; Operations forms: paste a screenshot, insert space, add D365-like components and export PNG.</p>
+    <video src="../demo.mp4" poster="../demo-poster.png" autoplay muted loop playsinline controls></video>
+    <a class="try" href="../" data-i18n="try">Try it yourself</a>
+    <small data-i18n="privacy">Runs entirely in your browser – nothing is sent anywhere.</small>
+    <script>
+      // Samma språkval som appen: sparat val, annars webbläsarens föredragna språk, annars engelska
+      var TEXT = {
+        sv: {
+          lead: 'Skapa mockups av Dynamics 365 Finance & Operations-formulär: klistra in en skärmdump, infoga utrymme, lägg till D365-lika komponenter och exportera PNG.',
+          try: 'Prova själv',
+          privacy: 'Allt körs i din webbläsare – inget skickas någonstans.',
+        },
+      };
+      var lang = 'en';
+      try { lang = localStorage.getItem('d365mock.lang') || ''; } catch (e) { lang = ''; }
+      if (lang !== 'sv' && lang !== 'en') {
+        var prefs = navigator.languages || [navigator.language || 'en'];
+        lang = 'en';
+        for (var i = 0; i < prefs.length; i++) {
+          var l = String(prefs[i]).slice(0, 2).toLowerCase();
+          if (l === 'sv' || l === 'en') { lang = l; break; }
+        }
+      }
+      if (TEXT[lang]) {
+        document.documentElement.lang = lang;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var v = TEXT[lang][el.getAttribute('data-i18n')];
+          if (v) el.textContent = v;
+        });
+      }
+    </script>
+  </body>
+</html>

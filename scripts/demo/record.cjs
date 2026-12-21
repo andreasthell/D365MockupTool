@@ -5,7 +5,8 @@
  *   node scripts/demo/record.cjs
  *
  * Kräver Playwright (require('playwright')) och ffmpeg. Startar själv `vite preview`
- * och skriver docs/demo.gif (README) och public/demo.mp4 (appens startskärm).
+ * och skriver docs/demo.gif (README), public/demo.mp4 (startskärmen och demo/-sidan)
+ * och public/demo-poster.png (stillbild för länkförhandsvisning).
  * Bakgrunden är ett utsnitt av en USMF-referensbild – använd aldrig kunddata här.
  */
 const { chromium } = require('playwright');
@@ -22,6 +23,7 @@ const H = 810;
 const BG = path.join(__dirname, 'background.png');
 const OUT_GIF = path.join(ROOT, 'docs/demo.gif');
 const OUT_MP4 = path.join(ROOT, 'public/demo.mp4');
+const OUT_POSTER = path.join(ROOT, 'public/demo-poster.png');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -205,7 +207,9 @@ async function main() {
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss, '-t', dur, '-i', webm, '-vf', `${vf},palettegen=max_colors=96:stats_mode=diff`, pal]);
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', ss, '-t', dur, '-i', webm, '-i', pal,
       '-lavfi', `${vf}[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, OUT_GIF]);
-    for (const f of [OUT_MP4, OUT_GIF]) console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024), 'kB');
+    // Stillbild (sista rutan) för demosidans förhandsvisning och länkförhandsvisningar
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-sseof', '-0.5', '-i', OUT_MP4, '-frames:v', '1', OUT_POSTER]);
+    for (const f of [OUT_MP4, OUT_GIF, OUT_POSTER]) console.log(path.relative(ROOT, f), Math.round(fs.statSync(f).size / 1024), 'kB');
     console.log('längd', dur, 's');
   } finally {
     server.kill();
