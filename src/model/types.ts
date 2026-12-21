@@ -52,7 +52,11 @@ export type MockElement = {
   hidden?: boolean;
 };
 
-export type Background = { dataUrl: string; width: number; height: number };
+/** Inklistrad skärmdump. `kind` saknas i projekt sparade före tom canvas. */
+export type ImageBackground = { kind?: 'image'; dataUrl: string; width: number; height: number };
+/** Tom canvas med enfärgad bakgrund – ingen skärmdump. */
+export type BlankBackground = { kind: 'blank'; width: number; height: number; color: string };
+export type Background = ImageBackground | BlankBackground;
 
 export type Project = {
   version: 1;

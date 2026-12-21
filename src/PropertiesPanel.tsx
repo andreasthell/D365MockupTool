@@ -3,6 +3,7 @@ import { ElementProperties } from './ElementProperties';
 import { MultiProperties } from './MultiProperties';
 import type { Align } from './model/elements';
 import { useT } from './i18n';
+import { isBlankBg, PAGE_BG } from './model/project';
 
 type Props = {
   project: Project;
@@ -28,6 +29,9 @@ type Props = {
   quietRow: (y: number) => number;
   imageHeight: number;
   onRemoveSplit: (id: string) => void;
+  /** Tom canvas: ändra storlek och bakgrundsfärg */
+  onResizeCanvas: (size: { width?: number; height?: number }) => void;
+  onCanvasColor: (color: string) => void;
 };
 
 const SCALES = [1, 1.25, 1.5, 1.75, 2];
@@ -121,10 +125,53 @@ export function PropertiesPanel(p: Props) {
           <p className="panel-title">{t.mockup}</p>
           {project.background ? (
             <>
-              <label className="prop">
-                <span>{t.image}</span>
-                <input value={`${project.background.width} × ${project.background.height} px`} readOnly />
-              </label>
+              {isBlankBg(project.background) ? (
+                <>
+                  <div className="prop-grid">
+                    <label className="prop">
+                      <span>{tAll.blank.width}</span>
+                      <input
+                        type="number"
+                        data-testid="canvas-w"
+                        min={100}
+                        max={8000}
+                        step={4}
+                        value={project.background.width}
+                        onChange={(e) => p.onResizeCanvas({ width: Number(e.target.value) })}
+                      />
+                    </label>
+                    <label className="prop">
+                      <span>{tAll.blank.height}</span>
+                      <input
+                        type="number"
+                        data-testid="canvas-h"
+                        min={100}
+                        max={8000}
+                        step={4}
+                        value={project.background.height}
+                        onChange={(e) => p.onResizeCanvas({ height: Number(e.target.value) })}
+                      />
+                    </label>
+                  </div>
+                  <label className="prop">
+                    <span>{t.bgColor}</span>
+                    <span className="color-row">
+                      <input type="color" data-testid="canvas-color" value={project.background.color} onChange={(e) => p.onCanvasColor(e.target.value)} />
+                      <button type="button" className="plain" onClick={() => p.onCanvasColor(PAGE_BG)}>
+                        {t.pageColor}
+                      </button>
+                      <button type="button" className="plain" onClick={() => p.onCanvasColor('#ffffff')}>
+                        {t.white}
+                      </button>
+                    </span>
+                  </label>
+                </>
+              ) : (
+                <label className="prop">
+                  <span>{t.image}</span>
+                  <input value={`${project.background.width} × ${project.background.height} px`} readOnly />
+                </label>
+              )}
               <label className="prop">
                 <span>{t.scale}</span>
                 <select value={project.scale} onChange={(e) => p.onScale(Number(e.target.value))}>
@@ -149,7 +196,9 @@ export function PropertiesPanel(p: Props) {
                 <span>{t.accent}</span>
                 <input type="color" value={project.theme.accent} onChange={(e) => p.onAccent(e.target.value)} />
               </label>
-              <p className="hint">{t.startHint(tAll.toolbar.insertGap)}</p>
+              <p className="hint">
+                {isBlankBg(project.background) ? t.blankHint(tAll.toolbar.insertGap) : t.startHint(tAll.toolbar.insertGap)}
+              </p>
             </>
           ) : (
             <p className="hint">{t.noImage}</p>

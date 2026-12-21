@@ -1,5 +1,6 @@
 import type { Project } from './types';
 import { emptyProject } from './project-defaults';
+import { clampCanvas, PAGE_BG } from './project';
 
 const KEY = 'd365mock.project.v1';
 
@@ -17,6 +18,14 @@ export const normalizeProject = (raw: unknown): Project => {
   p.theme = p.theme ?? { accent: '#2266e3' };
   p.elements = p.elements ?? [];
   p.scale = p.scale || 1;
+  const bg = p.background as Record<string, unknown> | null;
+  if (bg && bg.kind === 'blank') {
+    if (typeof bg.color !== 'string') bg.color = PAGE_BG;
+    bg.width = clampCanvas(Number(bg.width));
+    bg.height = clampCanvas(Number(bg.height));
+  } else if (bg && typeof bg.dataUrl !== 'string') {
+    p.background = null;
+  }
   return p;
 };
 

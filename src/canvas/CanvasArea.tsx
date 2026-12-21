@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MockElement, Project } from '../model/types';
-import { canvasHeight, canvasToImageY, segments, sortedSplits, splitCanvasY } from '../model/project';
+import { canvasHeight, canvasToImageY, isBlankBg, segments, sortedSplits, splitCanvasY } from '../model/project';
+import { BlankStart, type BlankOptions } from './BlankStart';
 import { SplitGap } from './SplitGap';
 import type { Tool } from '../Toolbar';
 import { ElementView, type Handle } from './ElementView';
@@ -28,6 +29,8 @@ type Props = {
   onInsertSplit: (imageY: number) => void;
   onResizeSplit: (id: string, height: number) => void;
   onDropFile: (f: File) => void;
+  /** Börja med en tom canvas i stället för en skärmdump */
+  onStartBlank: (o: BlankOptions) => void;
   /** Aktivt ritverktyg (null = markera) */
   drawTool: DrawTool | null;
   drawStyle: DrawStyle;
@@ -101,6 +104,7 @@ export function CanvasArea(p: Props) {
           {t.canvas.orDrop}
           <br />
           <small>{t.canvas.privacy}</small>
+          <BlankStart onCreate={p.onStartBlank} />
           <figure className="demo">
             <figcaption>{t.canvas.demoTitle}</figcaption>
             <video
@@ -273,7 +277,7 @@ export function CanvasArea(p: Props) {
           id="stage"
           className={'stage' + (splitMode ? ' split-mode' : '') + (drawMode ? ' draw-mode' : '')}
           data-testid="stage"
-          style={{ width: bg.width, height: H, transform: `scale(${zoom})`, '--s': project.scale, '--d365-accent': project.theme.accent, '--d365-accent-light': `color-mix(in srgb, ${project.theme.accent} 18%, white)` } as React.CSSProperties}
+          style={{ width: bg.width, height: H, background: isBlankBg(bg) ? bg.color : undefined, transform: `scale(${zoom})`, '--s': project.scale, '--d365-accent': project.theme.accent, '--d365-accent-light': `color-mix(in srgb, ${project.theme.accent} 18%, white)` } as React.CSSProperties}
           onMouseMove={(e) => {
             if (!splitMode) return;
             const cy = toCanvasY(e.clientY);
@@ -305,7 +309,7 @@ export function CanvasArea(p: Props) {
               data-bg="1"
               style={{ top: s.canvasY, height: s.height, width: bg.width }}
             >
-              <img src={bg.dataUrl} alt="" draggable={false} data-bg="1" style={{ top: -s.srcY }} />
+              {'dataUrl' in bg && <img src={bg.dataUrl} alt="" draggable={false} data-bg="1" style={{ top: -s.srcY }} />}
             </div>
           ))}
 
