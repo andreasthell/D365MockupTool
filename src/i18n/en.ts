@@ -38,6 +38,8 @@ export const en: Dict = {
     pasteTitle: 'Paste a screenshot (Ctrl+V)',
     orDrop: 'or drop an image file here.',
     privacy: 'The image stays in your browser – nothing is sent anywhere.',
+    demoTitle: 'How it works',
+    demoAlt: 'Demo: a gap is inserted into a screenshot, then a FastTab and a grid with custom values are added and marked.',
     insertGapAt: (y: number) => `Insert gap at y = ${y}`,
     resizeGap: 'Drag to change height',
   },

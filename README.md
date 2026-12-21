@@ -5,12 +5,28 @@ Klistra in skärmdump → infoga utrymme → lägg till D365-lika komponenter �
 
 Allt körs i webbläsaren – inget skickas någonstans.
 
+![Demo: glapp infogas, en FastTab och en grid med egna värden läggs till och markeras](docs/demo.gif)
+
+Prova: https://andreasthell.github.io/D365MockupTool/
+
 ## Utveckling
 
 ```bash
 npm install
 npm run dev
 ```
+
+### Demo-animationen
+
+`docs/demo.gif` (README) och `public/demo.mp4` (appens startskärm) spelas in automatiskt
+från en USMF-skärmdump, så att de kan göras om när gränssnittet ändras:
+
+```bash
+npm run build
+node scripts/demo/record.cjs
+```
+
+Kräver Playwright och ffmpeg.
 
 ## Publicering
 

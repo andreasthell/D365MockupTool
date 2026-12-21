@@ -40,6 +40,8 @@ export const sv = {
     pasteTitle: 'Klistra in en skärmdump (Ctrl+V)',
     orDrop: 'eller dra in en bildfil hit.',
     privacy: 'Bilden stannar i din webbläsare – inget skickas någonstans.',
+    demoTitle: 'Så här fungerar det',
+    demoAlt: 'Demo: ett glapp infogas i en skärmdump, en FastTab och en grid med egna värden läggs till och markeras.',
     insertGapAt: (y: number) => `Infoga glapp vid y = ${y}`,
     resizeGap: 'Dra för att ändra höjd',
   },
