@@ -3,9 +3,10 @@ import type { ElementType, Project } from './model/types';
 import { GRID, snap } from './model/elements';
 import { REGISTRY } from './d365/registry';
 import type { Props } from './d365/props';
+import { SNAP_PX, snapLines, snapMove, type Guides } from './canvas/snap';
 
 /** Där komponenten skulle hamna om den släpps nu (canvas-koordinater). */
-export type DropPreview = { type: ElementType; x: number; y: number; w: number; h: number; props?: Props };
+export type DropPreview = { type: ElementType; x: number; y: number; w: number; h: number; props?: Props; guides: Guides };
 
 type DragState = {
   type: ElementType;
@@ -122,12 +123,17 @@ function previewAt(o: { project: Project; zoom: number }, d: DragState): DropPre
   if (d.clientX < vr.left || d.clientX > vr.right || d.clientY < vr.top || d.clientY > vr.bottom) return null;
   const r = stage.getBoundingClientRect();
   const { w, h } = elementSize(o.project, d.type);
-  const round = d.alt ? Math.round : snap;
   const maxX = Math.max(0, o.project.background.width - w);
   const maxY = Math.max(0, r.height / o.zoom - h);
-  const x = Math.min(maxX, Math.max(0, round((d.clientX - r.left) / o.zoom - d.fx * w)));
-  const y = Math.min(maxY, Math.max(0, round((d.clientY - r.top) / o.zoom - d.fy * h)));
-  return { type: d.type, x, y, w, h, props: d.props };
+  // Samma fästning som vid flytt: mot andra komponenters kanter och mitt, annars 4 px-rutnätet (Alt = fritt)
+  const lines = snapLines(o.project.elements.filter((e) => !e.hidden));
+  const raw = { x: (d.clientX - r.left) / o.zoom - d.fx * w, y: (d.clientY - r.top) / o.zoom - d.fy * h, w, h };
+  const s = snapMove(raw, lines, SNAP_PX / o.zoom, d.alt);
+  const x = Math.min(maxX, Math.max(0, s.x));
+  const y = Math.min(maxY, Math.max(0, s.y));
+  // Visa bara hjälplinjer som fortfarande stämmer efter att rutan hållits inom canvasen
+  const guides: Guides = { x: x === s.x ? s.guides.x : [], y: y === s.y ? s.guides.y : [] };
+  return { type: d.type, x, y, w, h, props: d.props, guides };
 }
 
 /** Flytande förhandsvisning som följer markören utanför bilden (i aktuell zoom). */
