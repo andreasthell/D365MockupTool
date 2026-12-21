@@ -4,7 +4,8 @@ import { Toolbar, type Tool } from './Toolbar';
 import { PropertiesPanel } from './PropertiesPanel';
 import type { ElementType, MockElement, Project, SplitFill } from './model/types';
 import { emptyProject } from './model/project-defaults';
-import { insertSplit, removeSplit, resizeSplit, setSplitFill } from './model/project';
+import { insertBlankSpace, insertSplit, isBlankBg, isImageBg, removeSplit, resizeBlank, resizeSplit, setSplitFill } from './model/project';
+import type { BlankOptions } from './canvas/BlankStart';
 import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from './model/storage';
 import { copyPng, download, renderPng, stamp } from './export';
 import { canvasHeight } from './model/project';
@@ -58,7 +59,7 @@ export function App() {
   const activeDraw = tool === 'select' && drawOpen ? drawTool : null;
 
   // Ladda bildelementet när bakgrunden byts
-  const dataUrl = project.background?.dataUrl;
+  const dataUrl = isImageBg(project.background) ? project.background.dataUrl : undefined;
   useEffect(() => {
     if (!dataUrl) return setImg(null);
     let alive = true;
@@ -186,11 +187,24 @@ export function App() {
     });
 
   const onInsertSplit = (imageY: number) => {
+    if (isBlankBg(project.background)) {
+      // Tom canvas: inget att klippa isär – skjut ned allt under linjen och gör canvasen högre
+      setProject((p) => insertBlankSpace(p, imageY, DEFAULT_GAP));
+      setTool('select');
+      return;
+    }
     const fill: SplitFill = { mode: 'row', srcY: img ? findQuietRow(img, imageY) : imageY - 1 };
     const [next, split] = insertSplit(project, imageY, DEFAULT_GAP, fill);
     setProject(next);
     setSelection({ kind: 'split', id: split.id });
     setTool('select');
+  };
+
+  const startBlank = (o: BlankOptions) => {
+    setProject({ ...emptyProject(), scale: o.scale, background: { kind: 'blank', width: o.width, height: o.height, color: o.color } });
+    setScaleSource(null);
+    setSelection(null);
+    setZoom(fitZoom(o.width));
   };
 
   const onAddElement = (type: ElementType, x?: number, y?: number, props?: Record<string, unknown>) => {
@@ -320,6 +334,7 @@ export function App() {
           onInsertSplit={onInsertSplit}
           onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
           onDropFile={(f) => void loadBlob(f)}
+          onStartBlank={startBlank}
           drawTool={activeDraw}
           drawStyle={drawStyle}
           onDrawShape={(el) => {
@@ -438,6 +453,10 @@ export function App() {
         onFill={(id, fill) => setProject((p) => setSplitFill(p, id, fill), `fill:${id}`)}
         quietRow={(y) => (img ? findQuietRow(img, y) : y - 1)}
         imageHeight={project.background?.height ?? 0}
+        onResizeCanvas={(size) => setProject((p) => resizeBlank(p, size), 'canvas-size')}
+        onCanvasColor={(color) =>
+          setProject((p) => (isBlankBg(p.background) ? { ...p, background: { ...p.background, color } } : p), 'canvas-color')
+        }
         sampleColor={(y) => (img ? sampleRowColor(img, y) : '#faf9f8')}
         onRemoveSplit={(id) => {
           setProject((p) => removeSplit(p, id));

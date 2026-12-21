@@ -15,7 +15,10 @@ Arbetsflöde: klistra in skärmdump → infoga utrymme → lägg till D365-lika 
 ```ts
 type Project = {
   version: 1;
-  background: { dataUrl: string; width: number; height: number } | null;
+  background:               // null = startskärmen
+    | { kind?: 'image'; dataUrl: string; width: number; height: number }   // skärmdump (kind saknas i äldre filer)
+    | { kind: 'blank'; width: number; height: number; color: string }      // tom canvas; glapp skjuter ned element och gör canvasen högre
+    | null;
   scale: number;            // 1, 1.25, 1.5 – matchar skärmdumpens Windows-skalning
   theme: { accent: string };
   splits: Split[];          // infogade glapp i bakgrundsbilden

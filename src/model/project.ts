@@ -1,4 +1,35 @@
-import type { Project, Split, SplitFill } from './types';
+import type { Background, BlankBackground, ImageBackground, Project, Split, SplitFill } from './types';
+
+export const isImageBg = (b: Background | null | undefined): b is ImageBackground => !!b && b.kind !== 'blank';
+export const isBlankBg = (b: Background | null | undefined): b is BlankBackground => !!b && b.kind === 'blank';
+
+/** D365:s sidbakgrund (docs/reference/measurements.md) */
+export const PAGE_BG = '#faf9f8';
+export const MIN_CANVAS = 100;
+export const MAX_CANVAS = 8000;
+export const clampCanvas = (v: number) => Math.min(MAX_CANVAS, Math.max(MIN_CANVAS, Math.round(v) || MIN_CANVAS));
+
+/** Ändra storlek på en tom canvas (bredd/höjd exklusive glapp). */
+export const resizeBlank = (p: Project, size: { width?: number; height?: number }): Project => {
+  if (!isBlankBg(p.background)) return p;
+  const width = size.width === undefined ? p.background.width : clampCanvas(size.width);
+  const height = size.height === undefined ? p.background.height : clampCanvas(size.height);
+  return { ...p, background: { ...p.background, width, height } };
+};
+
+/**
+ * Infoga utrymme i en tom canvas: allt på/under `y` flyttas ned och canvasen blir högre.
+ * (Med skärmdump blir det i stället ett glapp i bilden, se insertSplit.)
+ */
+export const insertBlankSpace = (p: Project, y: number, height: number): Project => {
+  if (!isBlankBg(p.background)) return p;
+  const at = Math.round(y);
+  return {
+    ...p,
+    background: { ...p.background, height: clampCanvas(p.background.height + height) },
+    elements: shiftElements(p, at, Math.round(height)),
+  };
+};
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -33,7 +64,7 @@ export const canvasToImageY = (p: Project, canvasY: number): number | null => {
 
 /** Bildsegment mellan glappen, för rendering. */
 export const segments = (p: Project) => {
-  if (!p.background) return [];
+  if (!isImageBg(p.background)) return [];
   const out: { srcY: number; height: number; canvasY: number }[] = [];
   let srcY = 0;
   let offset = 0;
