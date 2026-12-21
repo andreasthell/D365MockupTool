@@ -29,10 +29,13 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 
 .canvas-area { position: relative; min-height: 0; }
 .canvas-scroll { position: absolute; inset: 0; overflow: auto; padding: 24px; }
-.canvas-scroll.empty { display: flex; align-items: center; justify-content: center; }
+.canvas-scroll.empty { display: flex; }
 .canvas-scroll.drag-over { outline: 3px dashed #0f6cbd; outline-offset: -8px; }
-.placeholder { color: #666; text-align: center; max-width: 380px; line-height: 1.7; }
+.placeholder { color: #666; text-align: center; max-width: 760px; line-height: 1.7; margin: auto; }
 .placeholder small { color: #999; }
+.placeholder .demo { margin: 22px 0 0; }
+.placeholder .demo figcaption { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: #888; margin-bottom: 6px; }
+.placeholder .demo video { display: block; width: 100%; border: 1px solid #ddd; border-radius: 6px; box-shadow: 0 2px 10px rgba(0,0,0,.08); background: #fff; }
 
 .stage-outer { position: relative; margin: 0 auto; box-shadow: 0 2px 12px rgba(0,0,0,.18); }
 .stage { position: absolute; top: 0; left: 0; transform-origin: 0 0; background: #fff; user-select: none; }
@@ -117,7 +120,14 @@ button.danger { align-self: flex-start; background: #fff; color: #a4262c; border
 .toolbar button.primary { background: #0f6cbd; border-color: #0f6cbd; }
 .toolbar button.primary:hover:not(:disabled) { background: #115ea3; }
 .toolbar label.tb-check { display: flex; align-items: center; gap: 5px; cursor: pointer; }
-.toolbar select.lang { margin-left: 6px; background: #3d3d3d; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 4px 6px; font: inherit; cursor: pointer; }
+.lang-picker { position: relative; margin-left: 6px; }
+.lang-picker > button { display: flex; align-items: center; gap: 7px; }
+.lang-picker .chev { opacity: .8; }
+.flag { width: 21px; height: 14px; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.25); display: block; }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; list-style: none; margin: 0; padding: 4px; min-width: 150px; background: #fff; border: 1px solid #c8c6c4; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+.toolbar .lang-menu button { display: flex; align-items: center; gap: 9px; width: 100%; background: none; border: 0; color: #323130; padding: 6px 10px; border-radius: 4px; text-align: left; }
+.toolbar .lang-menu button:hover:not(:disabled) { background: #f3f2f1; }
+.toolbar .lang-menu button.on { font-weight: 600; background: #eff6fc; }
 .toast.ok { background: #107c10; }
 
 /* Drag från paletten: förhandsvisning i verklig storlek där komponenten hamnar */

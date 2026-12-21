@@ -101,6 +101,18 @@ export function CanvasArea(p: Props) {
           {t.canvas.orDrop}
           <br />
           <small>{t.canvas.privacy}</small>
+          <figure className="demo">
+            <figcaption>{t.canvas.demoTitle}</figcaption>
+            <video
+              src={`${import.meta.env.BASE_URL}demo.mp4`}
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-label={t.canvas.demoAlt}
+              title={t.canvas.demoAlt}
+            />
+          </figure>
         </div>
       </div>
     );
