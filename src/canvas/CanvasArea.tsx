@@ -353,10 +353,10 @@ export function CanvasArea(p: Props) {
 
           {p.dropPreview && <DropGhost pv={p.dropPreview} zoom={zoom} />}
 
-          {guides.x.map((x, i) => (
+          {(p.dropPreview?.guides.x ?? guides.x).map((x, i) => (
             <div key={`gx${i}`} className="snap-guide v" style={{ left: x, width: 1 / zoom }} />
           ))}
-          {guides.y.map((y, i) => (
+          {(p.dropPreview?.guides.y ?? guides.y).map((y, i) => (
             <div key={`gy${i}`} className="snap-guide h" style={{ top: y, height: 1 / zoom }} />
           ))}
           {marquee && (
