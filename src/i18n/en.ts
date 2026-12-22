@@ -4,6 +4,8 @@ export const en: Dict = {
   langName: 'English',
   toolbar: {
     language: 'Language',
+    scale: 'Scaling',
+    scaleTitle: 'The Windows scaling when the screenshot was taken – decides how large new components are.',
     new: 'New',
     openImage: 'Open image…',
     openProject: 'Open project…',
@@ -43,6 +45,13 @@ export const en: Dict = {
     insertGapAt: (y: number) => `Insert gap at y = ${y}`,
     resizeGap: 'Drag to change height',
   },
+  scaleNotice: {
+    last: (s: string) => `The scaling could not be read from the image – ${s} is used, as last time.`,
+    screen: (s: string) => `The scaling could not be read from the image – ${s} is guessed from your screen.`,
+    check: 'Is that right? A new component should be as large as its counterpart in the image.',
+    ok: 'Correct',
+    change: 'Change',
+  },
   blank: {
     open: 'Start with a blank canvas',
     title: 'Blank canvas',
@@ -65,6 +74,9 @@ export const en: Dict = {
     scaleDpi: 'Read from the image DPI.',
     scaleTopbar: 'Read from the height of the D365 top bar.',
     scaleScreen: 'Assumed from your screen scaling – check that a new component is as large as its counterpart in the image.',
+    scaleElements: 'Read from the size of fields and buttons in the image.',
+    scaleLast: 'Same as last time – could not be read from the image. Check that a new component is as large as its counterpart in the image.',
+    scaleManual: 'Chosen by you.',
     scaleChanged: 'Changing the scaling affects the size of new components and the text and dimensions of all components.',
     accent: 'Theme color (accent)',
     startHint: (gap: string) => `Choose ${gap} (G) and click in the image where the new content goes. Then drag components in from the palette.`,

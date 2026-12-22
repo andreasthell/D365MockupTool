@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useT } from '../i18n';
 import { clampCanvas, PAGE_BG } from '../model/project';
+import { loadLastScale, SCALES, screenScale } from '../model/scalePref';
 
 /** Förval i CSS-pixlar vid 100 % skalning; canvasens pixlar = förval × skalning (som en skärmdump). */
 const PRESETS = {
@@ -9,7 +10,6 @@ const PRESETS = {
   dialog: { w: 600, h: 500 },
 } as const;
 type PresetKey = keyof typeof PRESETS | 'custom';
-const SCALES = [1, 1.25, 1.5, 1.75, 2];
 const COLORS = { page: PAGE_BG, white: '#ffffff' } as const;
 
 export type BlankOptions = { width: number; height: number; scale: number; color: string };
@@ -19,7 +19,8 @@ export function BlankStart({ onCreate }: { onCreate: (o: BlankOptions) => void }
   const t = useT().blank;
   const [open, setOpen] = useState(false);
   const [preset, setPreset] = useState<PresetKey>('form');
-  const [scale, setScale] = useState(1);
+  // Samma skalning som senast, annars skärmens
+  const [scale, setScale] = useState(() => loadLastScale() ?? screenScale());
   const [color, setColor] = useState<keyof typeof COLORS>('page');
   const [custom, setCustom] = useState({ w: 1366, h: 768 });
 
