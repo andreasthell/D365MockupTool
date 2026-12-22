@@ -23,6 +23,8 @@ import { isGuess, saveLastScale, type ScaleSource } from './model/scalePref';
 import { ScaleNotice } from './ScaleControl';
 
 const DEFAULT_GAP = 120;
+/** Större projektfiler än så öppnas inte (skärmdumpar inbäddade som base64) */
+const MAX_PROJECT_BYTES = 150 * 1024 * 1024;
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2, 3];
 
 const isTyping = (t: EventTarget | null) =>
@@ -275,6 +277,10 @@ export function App() {
 
   const openProject = async (f: File) => {
     try {
+      if (f.size > MAX_PROJECT_BYTES) {
+        setError(t.msg.fileTooLarge);
+        return;
+      }
       const p = normalizeProject(JSON.parse(await f.text()));
       if (project.background && !confirm(t.msg.openProjectConfirm)) return;
       setProject(p);

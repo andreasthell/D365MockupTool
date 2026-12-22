@@ -1,0 +1,19 @@
+# Automatiska PR:er när beroenden eller GitHub Actions får uppdateringar – säkerhetsfixar först.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # Små uppdateringar i en gemensam PR; större versioner var för sig
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

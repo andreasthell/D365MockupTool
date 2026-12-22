@@ -1,0 +1,26 @@
+name: CI
+
+# Bygger (typkontroll + Vite) och letar efter kända sårbarheter i beroendena på varje PR och push till main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Stoppar vid kända sårbarheter med hög eller kritisk allvarlighetsgrad
+      - run: npm audit --audit-level=high

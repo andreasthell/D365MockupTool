@@ -79,3 +79,8 @@ Repot och Pages-sidan är publika. Före varje commit, push, PR, kommentar och p
 - Sparade projektfiler (`*.d365mock.json`) innehåller inbäddade skärmdumpar och är gitignorerade – checka inte in dem.
 - Appen gör inga externa anrop vid körning; det som klistras in stannar i webbläsaren (localStorage).
 - CI kör gitleaks på varje push och PR. Kontrollera `git diff --cached` innan commit.
+- Content Security Policy (`vite.config.ts`, `public/demo/index.html`): inga inline-skript, ingen `eval`, inga externa
+  värdar. Nya funktioner får inte kräva att CSP:n luckras upp – lägg skript i egna filer.
+- Inläsning av projekt (fil och autosparning) går alltid via `src/model/validate.ts`. Nya fält i datamodellen
+  måste läggas in där, annars försvinner de vid öppning.
+- Ingen `dangerouslySetInnerHTML`/`innerHTML` med användardata. CI kör även CodeQL och `npm audit`; Dependabot föreslår uppdateringar.
