@@ -135,6 +135,7 @@ export const sv = {
     openProjectConfirm: 'Öppna projektet? Nuvarande mockup ersätts (den går att ångra).',
     notProject: 'Filen är inte ett D365 Mockup-projekt',
     readProjectFailed: 'Kunde inte läsa projektfilen',
+    fileTooLarge: 'Filen är för stor för att vara ett D365 Mockup-projekt.',
     newConfirm: 'Börja om? Allt i nuvarande mockup tas bort.',
   },
   draw: {

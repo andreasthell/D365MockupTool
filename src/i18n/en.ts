@@ -133,6 +133,7 @@ export const en: Dict = {
     openProjectConfirm: 'Open the project? The current mockup is replaced (this can be undone).',
     notProject: 'The file is not a D365 Mockup project',
     readProjectFailed: 'Could not read the project file',
+    fileTooLarge: 'The file is too large to be a D365 Mockup project.',
     newConfirm: 'Start over? Everything in the current mockup is removed.',
   },
   draw: {
