@@ -1,4 +1,5 @@
-import type { Background } from '../model/types';
+import type { ImageBackground } from '../model/types';
+import { loadLastScale, screenScale, toScale, type ScaleSource } from '../model/scalePref';
 
 /**
  * Läser PNG:ens pHYs-chunk och gissar Windows-skalning (96 DPI = 100 %).
@@ -42,11 +43,6 @@ export const loadImageElement = (src: string) =>
     img.src = src;
   });
 
-const SCALES = [1, 1.25, 1.5, 1.75, 2];
-const toScale = (v: number) => {
-  const s = Math.round(v * 4) / 4;
-  return SCALES.includes(s) ? s : null;
-};
 
 /** D365:s mörka topprad är 48 px hög vid 100 %. */
 const D365_TOPBAR = 48;
@@ -89,12 +85,99 @@ export const detectScaleFromTopBar = (img: HTMLImageElement): number | null => {
   return toScale(height / D365_TOPBAR);
 };
 
-export type ScaleSource = 'dpi' | 'topbar' | 'screen';
+/** D365:s inmatningsrutor och FastTabbars chevronknappar är 30 px höga (inkl. ram) vid 100 %. */
+const D365_BOX = 30;
 
-/** Läs en bildfil/klippbordsbild till bakgrund + skalning (bildens DPI → D365-topprad → skärmens skalning). */
+/**
+ * Hitta D365-rutor i bilden (inmatningsfält i redigeringsläge, FastTabbars chevronknappar) och räkna ut
+ * skalningen ur deras höjd. Letar efter rektanglar: en vågrät linje, en likadan linje 20–75 px längre ned
+ * och lodräta kanter emellan. Linjer hittas som pixlar mörkare än pixlarna 2 px ovanför/nedanför, så att
+ * metoden tål olika ramfärger och lätt suddiga bilder. Kräver minst två rutor och klar majoritet.
+ */
+export const detectScaleFromBoxes = (img: HTMLImageElement): number | null => {
+  const w = img.naturalWidth;
+  const h = Math.min(img.naturalHeight, 4000);
+  if (w < 60 || h < 40) return null;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.drawImage(img, 0, 0, w, h, 0, 0, w, h);
+  const d = ctx.getImageData(0, 0, w, h).data;
+  const L = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) L[i] = (d[i * 4] * 77 + d[i * 4 + 1] * 150 + d[i * 4 + 2] * 29) >> 8;
+  const D = 22;
+  const hline = (x: number, y: number) => {
+    const v = L[y * w + x];
+    return v + D <= L[(y - 2) * w + x] && v + D <= L[(y + 2) * w + x];
+  };
+  const vline = (x: number, y: number) => {
+    if (x < 2 || x >= w - 2) return false;
+    const v = L[y * w + x];
+    return v + D <= L[y * w + x - 2] && v + D <= L[y * w + x + 2];
+  };
+  // Vågräta linjestycken (minst 14 px) per rad
+  const runs: [number, number][][] = new Array(h);
+  for (let y = 2; y < h - 2; y++) {
+    let row: [number, number][] | undefined;
+    for (let x = 0; x < w; ) {
+      if (!hline(x, y)) {
+        x++;
+        continue;
+      }
+      const x0 = x;
+      while (x < w && hline(x, y)) x++;
+      if (x - x0 >= 14) (row ??= []).push([x0, x - x0]);
+    }
+    if (row) runs[y] = row;
+  }
+  const side = (x0: number, x1: number, yTop: number, dy: number) => {
+    let n = 0;
+    for (let y = yTop + 3; y < yTop + dy - 2; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (vline(x, y)) {
+          n++;
+          break;
+        }
+      }
+    }
+    return n >= (dy - 5) * 0.8;
+  };
+  const votes = new Map<number, number>();
+  let total = 0;
+  for (let y = 2; y < h - 2; y++) {
+    const row = runs[y];
+    if (!row) continue;
+    for (const [x0, len] of row) {
+      search: for (let dy = 20; dy < 75 && y + dy < h - 2; dy++) {
+        const below = runs[y + dy];
+        if (!below) continue;
+        for (const [x1, len1] of below) {
+          if (Math.abs(x1 - x0) > 2 || Math.abs(len1 - len) > 4) continue;
+          if (!side(x0 - 4, x0 + 1, y, dy) || !side(x0 + len - 2, x0 + len + 3, y, dy)) continue;
+          const ratio = (dy + 1) / D365_BOX; // rutans höjd inkl. ramar
+          const s = toScale(ratio);
+          if (s && Math.abs(ratio - s) <= 0.045) {
+            votes.set(s, (votes.get(s) ?? 0) + 1);
+            total++;
+          }
+          break search;
+        }
+      }
+    }
+  }
+  const [best, n] = [...votes.entries()].sort((a, b) => b[1] - a[1])[0] ?? [0, 0];
+  return n >= 2 && n >= total * 0.7 ? best : null;
+};
+
+/**
+ * Läs en bildfil/klippbordsbild till bakgrund + skalning:
+ * bildens DPI → D365-topprad → D365-rutor i bilden → senast använda skalning → skärmens skalning.
+ */
 export const readImageBlob = async (
   blob: Blob,
-): Promise<{ background: Background; scale: number; source: ScaleSource }> => {
+): Promise<{ background: ImageBackground; scale: number; source: ScaleSource }> => {
   const [dataUrl, buf] = await Promise.all([readAsDataUrl(blob), blob.arrayBuffer()]);
   const img = await loadImageElement(dataUrl);
   const background = { dataUrl, width: img.naturalWidth, height: img.naturalHeight };
@@ -102,8 +185,12 @@ export const readImageBlob = async (
   if (dpi) return { background, scale: dpi, source: 'dpi' };
   const bar = detectScaleFromTopBar(img);
   if (bar) return { background, scale: bar, source: 'topbar' };
+  const boxes = detectScaleFromBoxes(img);
+  if (boxes) return { background, scale: boxes, source: 'elements' };
+  const last = loadLastScale();
+  if (last) return { background, scale: last, source: 'last' };
   // Skärmdump tagen på samma skärm: webbläsarens pixelkvot = Windows-skalning (vid 100 % webbläsarzoom)
-  return { background, scale: toScale(window.devicePixelRatio || 1) ?? 1, source: 'screen' };
+  return { background, scale: screenScale(), source: 'screen' };
 };
 
 /** Vanligaste färgen i en bildrad – standardfärg för enfärgade glapp. */

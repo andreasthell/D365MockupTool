@@ -6,6 +6,8 @@ export const sv = {
   langName: 'Svenska',
   toolbar: {
     language: 'Språk',
+    scale: 'Skalning',
+    scaleTitle: 'Windows-skalningen när skärmdumpen togs – avgör hur stora nya komponenter blir.',
     new: 'Ny',
     openImage: 'Öppna bild…',
     openProject: 'Öppna projekt…',
@@ -45,6 +47,13 @@ export const sv = {
     insertGapAt: (y: number) => `Infoga glapp vid y = ${y}`,
     resizeGap: 'Dra för att ändra höjd',
   },
+  scaleNotice: {
+    last: (s: string) => `Skalningen kunde inte läsas ur bilden – ${s} används, som förra gången.`,
+    screen: (s: string) => `Skalningen kunde inte läsas ur bilden – ${s} är gissat utifrån din skärm.`,
+    check: 'Stämmer det? En ny komponent ska bli lika stor som motsvarande i bilden.',
+    ok: 'Stämmer',
+    change: 'Ändra',
+  },
   blank: {
     open: 'Börja med tom canvas',
     title: 'Tom canvas',
@@ -67,6 +76,9 @@ export const sv = {
     scaleDpi: 'Avläst från bildens DPI.',
     scaleTopbar: 'Avläst från höjden på D365:s topprad.',
     scaleScreen: 'Antagen från din skärms skalning – kontrollera att en ny komponent blir lika stor som motsvarande i bilden.',
+    scaleElements: 'Avläst från storleken på fält och knappar i bilden.',
+    scaleLast: 'Samma som förra gången – kunde inte läsas ur bilden. Kontrollera att en ny komponent blir lika stor som motsvarande i bilden.',
+    scaleManual: 'Vald av dig.',
     scaleChanged: 'Ändrad skalning påverkar nya komponenters storlek och alla komponenters text och mått.',
     accent: 'Temafärg (accent)',
     startHint: (gap: string) => `Välj ${gap} (G) och klicka i bilden där det nya innehållet ska in. Dra sedan in komponenter från paletten.`,

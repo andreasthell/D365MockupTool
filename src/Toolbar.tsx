@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { useI18n } from './i18n';
 import { LangPicker } from './i18n/LangPicker';
+import { ToolbarScale } from './ScaleControl';
+import type { ScaleSource } from './model/scalePref';
 
 export type Tool = 'select' | 'split';
 
@@ -29,6 +31,9 @@ type Props = {
   drawOpen: boolean;
   onToggleDraw: () => void;
   layersOpen: boolean;
+  scale: number;
+  scaleSource: ScaleSource | null;
+  onScale: (s: number) => void;
   onToggleLayers: () => void;
 };
 
@@ -93,6 +98,8 @@ export function Toolbar(p: Props) {
       >
         ☰ {tt.layers.button}
       </button>
+      <span className="sep" />
+      <ToolbarScale scale={p.scale} source={p.scaleSource} disabled={!p.hasImage} onScale={p.onScale} />
       <span className="sep" />
       <button onClick={p.onZoomOut} disabled={!p.hasImage} title={t.zoomOut}>
         −

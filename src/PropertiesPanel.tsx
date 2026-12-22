@@ -3,6 +3,8 @@ import { ElementProperties } from './ElementProperties';
 import { MultiProperties } from './MultiProperties';
 import type { Align } from './model/elements';
 import { useT } from './i18n';
+import { isGuess, SCALES, type ScaleSource } from './model/scalePref';
+import { scaleSourceText } from './ScaleControl';
 import { isBlankBg, PAGE_BG } from './model/project';
 
 type Props = {
@@ -20,7 +22,7 @@ type Props = {
   onReorder: (id: string, where: 'front' | 'back') => void;
   onRemoveElement: (id: string) => void;
   onAccent: (c: string) => void;
-  scaleSource: 'dpi' | 'topbar' | 'screen' | 'manual' | null;
+  scaleSource: ScaleSource | null;
   autosaveOk: boolean;
   onScale: (s: number) => void;
   onResizeSplit: (id: string, h: number) => void;
@@ -34,7 +36,6 @@ type Props = {
   onCanvasColor: (color: string) => void;
 };
 
-const SCALES = [1, 1.25, 1.5, 1.75, 2];
 
 export function PropertiesPanel(p: Props) {
   const { project, split, element } = p;
@@ -182,11 +183,7 @@ export function PropertiesPanel(p: Props) {
                   ))}
                 </select>
                 {p.scaleSource && p.scaleSource !== 'manual' && (
-                  <span className={'prop-hint' + (p.scaleSource === 'screen' ? ' warn' : '')}>
-                    {p.scaleSource === 'dpi' && t.scaleDpi}
-                    {p.scaleSource === 'topbar' && t.scaleTopbar}
-                    {p.scaleSource === 'screen' && t.scaleScreen}
-                  </span>
+                  <span className={'prop-hint' + (isGuess(p.scaleSource) ? ' warn' : '')}>{scaleSourceText(tAll, p.scaleSource)}</span>
                 )}
                 {project.elements.length > 0 && (
                   <span className="prop-hint">{t.scaleChanged}</span>

@@ -18,7 +18,9 @@ import { Palette } from './Palette';
 import { useT } from './i18n';
 import { FloatingGhost, usePaletteDrag } from './paletteDrag';
 import { selIds, selectElements, toggleInSelection, type Selection } from './selection';
-import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor, type ScaleSource } from './canvas/image';
+import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor } from './canvas/image';
+import { isGuess, saveLastScale, type ScaleSource } from './model/scalePref';
+import { ScaleNotice } from './ScaleControl';
 
 const DEFAULT_GAP = 120;
 const ZOOMS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2, 3];
@@ -41,7 +43,7 @@ export function App() {
   const tRef = useRef(t);
   tRef.current = t;
   const [busy, setBusy] = useState(false);
-  const [scaleSource, setScaleSource] = useState<ScaleSource | 'manual' | null>(null);
+  const [scaleSource, setScaleSource] = useState<ScaleSource | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   // Ritverktyg (visas med knappen Rita) och lagerlista
   const [drawOpen, setDrawOpen] = useState(false);
@@ -100,6 +102,8 @@ export function App() {
         }
         setProject((p) => ({ ...p, background, scale, splits: [], elements: [] }));
         setScaleSource(source);
+        // Avläst ur bilden: kom ihåg som bästa gissning nästa gång bilden inte avslöjar skalningen
+        if (!isGuess(source)) saveLastScale(scale);
         setSelection(null);
         setZoom(fitZoom(background.width));
       } catch {
@@ -202,9 +206,21 @@ export function App() {
 
   const startBlank = (o: BlankOptions) => {
     setProject({ ...emptyProject(), scale: o.scale, background: { kind: 'blank', width: o.width, height: o.height, color: o.color } });
-    setScaleSource(null);
+    setScaleSource('manual');
+    saveLastScale(o.scale);
     setSelection(null);
     setZoom(fitZoom(o.width));
+  };
+
+  /** Ändra skalning (verktygsfältet eller panelen). Komponenternas mått skalas med; positionerna står kvar. */
+  const changeScale = (scale: number) => {
+    setProject((p) => {
+      const k = scale / p.scale;
+      const sz = (v: number) => Math.max(4, Math.round((v * k) / 4) * 4);
+      return { ...p, scale, elements: p.elements.map((e) => ({ ...e, w: sz(e.w), h: sz(e.h) })) };
+    });
+    setScaleSource('manual');
+    saveLastScale(scale);
   };
 
   const onAddElement = (type: ElementType, x?: number, y?: number, props?: Record<string, unknown>) => {
@@ -278,6 +294,9 @@ export function App() {
     <div className="app">
       <Toolbar
         hasImage={!!project.background}
+        scale={project.scale}
+        scaleSource={scaleSource}
+        onScale={changeScale}
         tool={tool}
         setTool={setTool}
         zoom={zoom}
@@ -407,6 +426,16 @@ export function App() {
           </div>
         )}
         {notice && !error && <div className="toast ok">{notice}</div>}
+        {project.background && scaleSource && isGuess(scaleSource) && (
+          <ScaleNotice
+            scale={project.scale}
+            source={scaleSource}
+            onConfirm={() => {
+              setScaleSource('manual');
+              saveLastScale(project.scale);
+            }}
+          />
+        )}
       </main>
       <PropertiesPanel
         project={project}
@@ -439,15 +468,7 @@ export function App() {
         }}
         onAccent={(accent) => setProject((p) => ({ ...p, theme: { ...p.theme, accent } }), 'accent')}
         autosaveOk={autosaveOk}
-        onScale={(scale) => {
-          // Komponenternas mått skalas med; positionerna (i bildens pixlar) står kvar
-          setProject((p) => {
-            const k = scale / p.scale;
-            const sz = (v: number) => Math.max(4, Math.round((v * k) / 4) * 4);
-            return { ...p, scale, elements: p.elements.map((e) => ({ ...e, w: sz(e.w), h: sz(e.h) })) };
-          });
-          setScaleSource('manual');
-        }}
+        onScale={changeScale}
         scaleSource={scaleSource}
         onResizeSplit={(id, h) => setProject((p) => resizeSplit(p, id, h), `split:${id}`)}
         onFill={(id, fill) => setProject((p) => setSplitFill(p, id, fill), `fill:${id}`)}
