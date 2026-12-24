@@ -124,6 +124,16 @@ export const en: Dict = {
     toBack: 'Send to back',
     remove: 'Remove (Del)',
   },
+  errorPage: {
+    title: 'Something went wrong',
+    text: 'Your mockup is kept as it was before the error. Reload the page to continue, or save it as a file first.',
+    textEmpty: 'Reload the page to continue.',
+    reload: 'Reload',
+    save: 'Save project file',
+    restart: 'Start over',
+    restartConfirm: 'Start over? The saved mockup is removed from the browser.',
+    hint: 'Does the error come back after reloading? Save the project file and choose Start over.',
+  },
   msg: {
     readImageFailed: 'Could not read the image',
     replaceBackground: 'Replace the background? Gaps and elements will be removed.',

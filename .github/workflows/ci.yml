@@ -21,6 +21,23 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build
       # Stoppar vid kända sårbarheter med hög eller kritisk allvarlighetsgrad
       - run: npm audit --audit-level=high
+
+  # Kör appens viktigaste flöden i en riktig webbläsare mot den byggda sidan (e2e/)
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm test

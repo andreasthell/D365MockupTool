@@ -15,3 +15,7 @@ dist
 # Osuddade skärmdumpar / kunddata – arbeta här, checka bara in rensade bilder i docs/reference/
 docs/reference/private/
 *.d365mock.json
+
+# Playwright
+test-results
+playwright-report

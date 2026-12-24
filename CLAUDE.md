@@ -65,6 +65,11 @@ type ElementType =
 - Generera från textbeskrivning
 - Flera sidor/skärmar per projekt
 
+## Tester
+- `npm test` bygger sidan och kör de viktigaste flödena i Chromium (Playwright, `e2e/`). CI kör samma sak på varje PR.
+- Ny funktion eller rättat fel → lägg till ett test. Testerna faller även på konsolfel, CSP-blockeringar och externa anrop.
+- Testdata: bara bilder ur `docs/reference/` eller sådant som testet skapar själv – aldrig kunddata.
+
 ## Konventioner
 - UI-språk: svenska och engelska via `src/i18n/` (`sv.ts` är källan, `en.ts` typkontrolleras mot den). Standard = webbläsarens föredragna språk, annars engelska; valet sparas i localStorage. Nya UI-strängar läggs alltid in i båda språken – inga hårdkodade texter i komponenterna.
 - Komponenttexter (etiketter, värden) matas in av användaren och översätts inte (oftast engelska D365-etiketter)

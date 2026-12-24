@@ -6,7 +6,7 @@ import type { ElementType, MockElement, Project, SplitFill } from './model/types
 import { emptyProject } from './model/project-defaults';
 import { insertBlankSpace, insertSplit, isBlankBg, isImageBg, MAX_CANVAS, removeSplit, resizeBlank, resizeSplit, setSplitFill } from './model/project';
 import type { BlankOptions } from './canvas/BlankStart';
-import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from './model/storage';
+import { loadAutosave, normalizeProject, NotProjectError, rememberProject, saveAutosave } from './model/storage';
 import { copyPng, download, renderPng, stamp } from './export';
 import { canvasHeight } from './model/project';
 import { useHistory } from './model/history';
@@ -98,6 +98,9 @@ export function App() {
       alive = false;
     };
   }, [autosaved, setProject]);
+
+  // Effekter körs bara när allt har ritats utan fel, så detta är alltid ett fungerande läge
+  useEffect(() => rememberProject(project), [project]);
 
   // Autospara (debounce)
   useEffect(() => {

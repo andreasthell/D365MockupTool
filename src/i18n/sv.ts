@@ -126,6 +126,16 @@ export const sv = {
     toBack: 'Längst bak',
     remove: 'Ta bort (Del)',
   },
+  errorPage: {
+    title: 'Något gick fel',
+    text: 'Din mockup finns kvar som den var före felet. Ladda om sidan för att fortsätta, eller spara den som fil först.',
+    textEmpty: 'Ladda om sidan för att fortsätta.',
+    reload: 'Ladda om',
+    save: 'Spara projektfilen',
+    restart: 'Börja om',
+    restartConfirm: 'Börja om? Den sparade mockupen tas bort från webbläsaren.',
+    hint: 'Kommer felet tillbaka efter omladdning? Spara projektfilen och välj Börja om.',
+  },
   msg: {
     readImageFailed: 'Kunde inte läsa bilden',
     replaceBackground: 'Ersätta bakgrunden? Glapp och element tas bort.',

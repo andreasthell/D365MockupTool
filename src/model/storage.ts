@@ -32,3 +32,31 @@ export const saveAutosave = (p: Project): boolean => {
     return false;
   }
 };
+
+// Senaste projektet som ritades utan fel. Används av felsidan om appen kraschar.
+let lastGood: Project | null = null;
+export const rememberProject = (p: Project) => {
+  lastGood = p;
+};
+
+/** Det som går att rädda efter en krasch: senast fungerande mockup, annars autosparningen som den är. */
+export const rescueData = (): string | null => {
+  if (lastGood?.background) return JSON.stringify(lastGood);
+  try {
+    return localStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+};
+
+export const rescueSave = () => {
+  if (lastGood?.background) saveAutosave(lastGood);
+};
+
+export const clearAutosave = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignorera */
+  }
+};
