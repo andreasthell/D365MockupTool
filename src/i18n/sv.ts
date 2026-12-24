@@ -136,6 +136,8 @@ export const sv = {
     notProject: 'Filen är inte ett D365 Mockup-projekt',
     readProjectFailed: 'Kunde inte läsa projektfilen',
     fileTooLarge: 'Filen är för stor för att vara ett D365 Mockup-projekt.',
+    autosaveRejected: 'Den autosparade mockupen gick inte att läsa. Den ligger kvar tills du börjar på en ny.',
+    canvasMax: (h: number) => `Canvasen har redan maxhöjden ${h} px, så det går inte att infoga mer utrymme.`,
     newConfirm: 'Börja om? Allt i nuvarande mockup tas bort.',
   },
   draw: {

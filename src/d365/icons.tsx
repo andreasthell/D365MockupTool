@@ -158,6 +158,10 @@ export const ICONS = {
   money: Money, truck: Truck, box: Box, cart: Cart, chart: Chart,
 } as const;
 export type IconName = keyof typeof ICONS;
+
+/** Bara egna nycklar: namn som "constructor" får inte träffa det som objektet ärver. */
+export const isIconName = (v: unknown): v is IconName => typeof v === 'string' && Object.hasOwn(ICONS, v);
+export const iconFor = (name: string) => (isIconName(name) ? ICONS[name] : null);
 /** Alla ikoner utom "ingen", i palettens ordning */
 export const ICON_NAMES = (Object.keys(ICONS) as IconName[]).filter((k) => k !== 'none') as Exclude<IconName, 'none'>[];
 export type RealIconName = Exclude<IconName, 'none'>;

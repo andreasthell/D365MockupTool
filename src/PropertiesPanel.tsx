@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { MockElement, Project, Split, SplitFill } from './model/types';
 import { ElementProperties } from './ElementProperties';
 import { MultiProperties } from './MultiProperties';
@@ -5,7 +6,7 @@ import type { Align } from './model/elements';
 import { useT } from './i18n';
 import { isGuess, SCALES, type ScaleSource } from './model/scalePref';
 import { scaleSourceText } from './ScaleControl';
-import { isBlankBg, PAGE_BG } from './model/project';
+import { clampCanvas, isBlankBg, MAX_CANVAS, MIN_CANVAS, PAGE_BG } from './model/project';
 
 type Props = {
   project: Project;
@@ -36,6 +37,34 @@ type Props = {
   onCanvasColor: (color: string) => void;
 };
 
+/**
+ * Bredd/höjd för tom canvas. Det som skrivs visas som det är; giltiga värden slår igenom direkt,
+ * övriga begränsas först när fältet lämnas (annars blir "1200" 100 → 1002 → …).
+ */
+function CanvasSizeInput({ value, onCommit, testId }: { value: number; onCommit: (v: number) => void; testId: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const finish = () => {
+    if (draft && clampCanvas(Number(draft)) !== value) onCommit(clampCanvas(Number(draft)));
+    setDraft(null);
+  };
+  return (
+    <input
+      type="number"
+      data-testid={testId}
+      min={MIN_CANVAS}
+      max={MAX_CANVAS}
+      step={4}
+      value={draft ?? value}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const v = Number(e.target.value);
+        if (e.target.value && v === clampCanvas(v)) onCommit(v);
+      }}
+      onBlur={finish}
+      onKeyDown={(e) => e.key === 'Enter' && finish()}
+    />
+  );
+}
 
 export function PropertiesPanel(p: Props) {
   const { project, split, element } = p;
@@ -131,27 +160,11 @@ export function PropertiesPanel(p: Props) {
                   <div className="prop-grid">
                     <label className="prop">
                       <span>{tAll.blank.width}</span>
-                      <input
-                        type="number"
-                        data-testid="canvas-w"
-                        min={100}
-                        max={8000}
-                        step={4}
-                        value={project.background.width}
-                        onChange={(e) => p.onResizeCanvas({ width: Number(e.target.value) })}
-                      />
+                      <CanvasSizeInput testId="canvas-w" value={project.background.width} onCommit={(width) => p.onResizeCanvas({ width })} />
                     </label>
                     <label className="prop">
                       <span>{tAll.blank.height}</span>
-                      <input
-                        type="number"
-                        data-testid="canvas-h"
-                        min={100}
-                        max={8000}
-                        step={4}
-                        value={project.background.height}
-                        onChange={(e) => p.onResizeCanvas({ height: Number(e.target.value) })}
-                      />
+                      <CanvasSizeInput testId="canvas-h" value={project.background.height} onCommit={(height) => p.onResizeCanvas({ height })} />
                     </label>
                   </div>
                   <label className="prop">

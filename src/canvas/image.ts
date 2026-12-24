@@ -1,3 +1,4 @@
+import { isImageUrl, MAX_IMAGE_PX } from '../model/imageUrl';
 import type { ImageBackground } from '../model/types';
 import { loadLastScale, screenScale, toScale, type ScaleSource } from '../model/scalePref';
 
@@ -171,6 +172,35 @@ export const detectScaleFromBoxes = (img: HTMLImageElement): number | null => {
   return n >= 2 && n >= total * 0.7 ? best : null;
 };
 
+/** Bakgrund i ett format som går att spara och öppna igen. Andra format (SVG, AVIF …) görs om till PNG. */
+const toBackground = (url: string, img: HTMLImageElement): ImageBackground => {
+  const { naturalWidth: width, naturalHeight: height } = img;
+  if (!width || !height || width > MAX_IMAGE_PX || height > MAX_IMAGE_PX) throw new Error('image size');
+  if (isImageUrl(url)) return { dataUrl: url, width, height };
+  const c = document.createElement('canvas');
+  c.width = width;
+  c.height = height;
+  c.getContext('2d')?.drawImage(img, 0, 0);
+  const dataUrl = c.toDataURL('image/png');
+  if (!isImageUrl(dataUrl)) throw new Error('image encoding'); // för stor för webbläsarens canvas
+  return { dataUrl, width, height };
+};
+
+/**
+ * Äldre projekt kan ha en bakgrund i ett format som inte längre godtas. Gör om den till PNG före
+ * kontrollen i validate.ts. Allt annat lämnas orört, så att kontrollen avgör.
+ */
+export const convertOldBackground = async (raw: unknown): Promise<unknown> => {
+  const bg = (raw as { background?: { dataUrl?: unknown } } | null)?.background;
+  const url = bg?.dataUrl;
+  if (typeof url !== 'string' || !url.startsWith('data:image/') || isImageUrl(url)) return raw;
+  try {
+    return { ...(raw as object), background: toBackground(url, await loadImageElement(url)) };
+  } catch {
+    return raw;
+  }
+};
+
 /**
  * Läs en bildfil/klippbordsbild till bakgrund + skalning:
  * bildens DPI → D365-topprad → D365-rutor i bilden → senast använda skalning → skärmens skalning.
@@ -178,9 +208,9 @@ export const detectScaleFromBoxes = (img: HTMLImageElement): number | null => {
 export const readImageBlob = async (
   blob: Blob,
 ): Promise<{ background: ImageBackground; scale: number; source: ScaleSource }> => {
-  const [dataUrl, buf] = await Promise.all([readAsDataUrl(blob), blob.arrayBuffer()]);
-  const img = await loadImageElement(dataUrl);
-  const background = { dataUrl, width: img.naturalWidth, height: img.naturalHeight };
+  const [url, buf] = await Promise.all([readAsDataUrl(blob), blob.arrayBuffer()]);
+  const img = await loadImageElement(url);
+  const background = toBackground(url, img);
   const dpi = detectScaleFromPng(buf);
   if (dpi) return { background, scale: dpi, source: 'dpi' };
   const bar = detectScaleFromTopBar(img);

@@ -9,14 +9,17 @@ export { NotProjectError } from './validate';
 /** Kontrollera ett inläst projekt (fil eller autosparning). Kastar NotProjectError om det inte är ett D365 Mockup-projekt. */
 export const normalizeProject = (raw: unknown): Project => sanitizeProject(raw);
 
-/** Läs autosparat projekt. Allt sker lokalt i webbläsaren. */
-export const loadAutosave = (): Project => {
+/**
+ * Läs autosparat projekt. Allt sker lokalt i webbläsaren.
+ * `rejected` = autosparningen finns men gick inte att läsa; den får inte skrivas över av ett tomt projekt.
+ */
+export const loadAutosave = (): { project: Project; rejected: string | null } => {
+  let raw: string | null = null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return emptyProject();
-    return normalizeProject(JSON.parse(raw));
+    raw = localStorage.getItem(KEY);
+    return { project: raw ? normalizeProject(JSON.parse(raw)) : emptyProject(), rejected: null };
   } catch {
-    return emptyProject();
+    return { project: emptyProject(), rejected: raw };
   }
 };
 

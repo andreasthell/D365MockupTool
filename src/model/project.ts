@@ -23,11 +23,14 @@ export const resizeBlank = (p: Project, size: { width?: number; height?: number 
  */
 export const insertBlankSpace = (p: Project, y: number, height: number): Project => {
   if (!isBlankBg(p.background)) return p;
-  const at = Math.round(y);
+  // Flytta bara så långt som canvasen faktiskt växer, annars hamnar elementen utanför vid maxhöjd
+  const newHeight = clampCanvas(p.background.height + height);
+  const delta = newHeight - p.background.height;
+  if (delta <= 0) return p;
   return {
     ...p,
-    background: { ...p.background, height: clampCanvas(p.background.height + height) },
-    elements: shiftElements(p, at, Math.round(height)),
+    background: { ...p.background, height: newHeight },
+    elements: shiftElements(p, Math.round(y), delta),
   };
 };
 
