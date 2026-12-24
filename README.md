@@ -16,6 +16,15 @@ npm install
 npm run dev
 ```
 
+### Tester
+
+```bash
+npx playwright install chromium   # första gången
+npm test
+```
+
+Bygger sidan och kör de viktigaste flödena i en webbläsare. CI kör samma tester på varje PR.
+
 ### Demo-animationen
 
 `docs/demo.gif` (README), `public/demo.mp4` (startskärmen och demosidan `public/demo/`) och

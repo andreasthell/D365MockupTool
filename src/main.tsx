@@ -6,12 +6,15 @@ import '@fontsource/selawik/latin-700.css';
 import './styles/theme.css';
 import './styles/app.css';
 import { App } from './App';
+import { ErrorBoundary } from './ErrorBoundary';
 import { I18nProvider } from './i18n';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <I18nProvider>
-      <App />
+      <ErrorBoundary>
+        <App />
+      </ErrorBoundary>
     </I18nProvider>
   </StrictMode>,
 );

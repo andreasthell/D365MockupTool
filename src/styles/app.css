@@ -240,3 +240,10 @@ body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
 .scale-notice { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 20; display: flex; align-items: center; gap: 10px; max-width: min(720px, calc(100% - 24px)); padding: 8px 10px 8px 14px; background: #fff4ce; color: #323130; border: 1px solid #f2c94c; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.12); font-size: 13px; line-height: 1.4; }
 .scale-notice button { flex: none; font: inherit; padding: 4px 12px; background: #fff; border: 1px solid #bbb; border-radius: 4px; cursor: pointer; }
 .scale-notice button.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
+
+/* Felsida (ErrorBoundary) */
+.error-page { max-width: 520px; margin: 0 auto; padding: 15vh 24px 0; line-height: 1.5; font-size: 14px; }
+.error-page h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+.error-page .btn-row { margin: 16px 0; }
+.error-page button { background: #fff; color: #222; border: 1px solid #bbb; border-radius: 4px; padding: 7px 14px; font: inherit; cursor: pointer; }
+.error-page button.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
