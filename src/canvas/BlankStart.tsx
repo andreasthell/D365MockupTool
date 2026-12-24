@@ -37,6 +37,7 @@ export function BlankStart({ onCreate }: { onCreate: (o: BlankOptions) => void }
     <form
       className="blank-start"
       data-testid="blank-start"
+      noValidate // storleken begränsas av clampCanvas; webbläsaren skulle annars bara godta jämna steg
       onSubmit={(e) => {
         e.preventDefault();
         onCreate({ width: clampCanvas(size.w), height: clampCanvas(size.h), scale, color: COLORS[color] });

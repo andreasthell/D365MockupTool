@@ -1,10 +1,10 @@
-import { ICONS, type IconName } from './icons';
+import { iconFor } from './icons';
 import { bool, str, type D365Props } from './props';
 import './ActionButton.css';
 
 /** Knapp i action pane / verktygsfält: ikon + text. */
 export function ActionButton({ props }: D365Props) {
-  const Icon = ICONS[(str(props, 'icon', 'none') as IconName)] ?? null;
+  const Icon = iconFor(str(props, 'icon', 'none'));
   return (
     <span className={'d365 d365-action' + (bool(props, 'disabled') ? ' disabled' : '')}>
       {Icon && <Icon />}

@@ -1,5 +1,7 @@
 import type { Background, MockElement, Project, Split, SplitFill } from './types';
 import { REGISTRY } from '../d365/registry';
+import { isIconName } from '../d365/icons';
+import { isImageUrl, MAX_IMAGE_PX } from './imageUrl';
 import { clampCanvas, PAGE_BG } from './project';
 import { SCALES } from './scalePref';
 
@@ -13,11 +15,9 @@ export class NotProjectError extends Error {}
 
 const DEFAULT_ACCENT = '#2266e3';
 const HEX = /^#[0-9a-f]{6}$/i;
-const IMAGE_URL = /^data:image\/(png|jpeg|gif|webp|bmp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const MAX_STR = 200_000;
 const MAX_POINTS = 200_000;
 const MAX_ITEMS = 10_000;
-const MAX_IMAGE_PX = 30_000;
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -35,7 +35,7 @@ const background = (v: unknown): Background | null => {
   if (v.kind !== undefined && v.kind !== 'image') throw new NotProjectError();
   const { dataUrl, width, height } = v;
   const size = (n: unknown) => num(n) && Number.isInteger(n) && n > 0 && n <= MAX_IMAGE_PX;
-  if (typeof dataUrl !== 'string' || !IMAGE_URL.test(dataUrl) || !size(width) || !size(height)) throw new NotProjectError();
+  if (!isImageUrl(dataUrl) || !size(width) || !size(height)) throw new NotProjectError();
   return { dataUrl, width: width as number, height: height as number };
 };
 
@@ -56,6 +56,7 @@ const props = (v: unknown): Obj => {
   if (!isObj(v)) return out;
   for (const [k, x] of Object.entries(v)) {
     if (k.length > 64 || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    if (k === 'icon' && !isIconName(x)) continue; // okänd ikon → komponentens standardikon
     if (typeof x === 'boolean' || num(x)) out[k] = x;
     else if (typeof x === 'string' && x.length <= MAX_STR) out[k] = x;
     else if (Array.isArray(x) && x.length <= MAX_POINTS && x.every(num)) out[k] = x;

@@ -1,4 +1,4 @@
-import { ICONS, type IconName } from './icons';
+import { isIconName, type IconName } from './icons';
 
 /** En rad i en meny. `group` = rubrik som kan fällas ut (open = utfälld). */
 export type MenuLine = { depth: number; text: string; icon: IconName | null; group: 'open' | 'closed' | null };
@@ -24,8 +24,8 @@ export const parseMenu = (s: string): MenuLine[] =>
       }
       let icon: IconName | null = null;
       const m = /^\[(\w+)\]\s*/.exec(t);
-      if (m && m[1] in ICONS && m[1] !== 'none') {
-        icon = m[1] as IconName;
+      if (m && isIconName(m[1]) && m[1] !== 'none') {
+        icon = m[1];
         t = t.slice(m[0].length);
       }
       return { depth, text: t, icon, group };

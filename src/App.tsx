@@ -4,7 +4,7 @@ import { Toolbar, type Tool } from './Toolbar';
 import { PropertiesPanel } from './PropertiesPanel';
 import type { ElementType, MockElement, Project, SplitFill } from './model/types';
 import { emptyProject } from './model/project-defaults';
-import { insertBlankSpace, insertSplit, isBlankBg, isImageBg, removeSplit, resizeBlank, resizeSplit, setSplitFill } from './model/project';
+import { insertBlankSpace, insertSplit, isBlankBg, isImageBg, MAX_CANVAS, removeSplit, resizeBlank, resizeSplit, setSplitFill } from './model/project';
 import type { BlankOptions } from './canvas/BlankStart';
 import { loadAutosave, normalizeProject, NotProjectError, saveAutosave } from './model/storage';
 import { copyPng, download, renderPng, stamp } from './export';
@@ -18,8 +18,9 @@ import { Palette } from './Palette';
 import { useT } from './i18n';
 import { FloatingGhost, usePaletteDrag } from './paletteDrag';
 import { selIds, selectElements, toggleInSelection, type Selection } from './selection';
-import { findQuietRow, loadImageElement, readImageBlob, sampleRowColor } from './canvas/image';
-import { isGuess, saveLastScale, type ScaleSource } from './model/scalePref';
+import { convertOldBackground, findQuietRow, loadImageElement, readImageBlob, sampleRowColor } from './canvas/image';
+import { isGuess, saveLastScale } from './model/scalePref';
+import { useScaleSource } from './model/useScaleSource';
 import { ScaleNotice } from './ScaleControl';
 
 const DEFAULT_GAP = 120;
@@ -31,7 +32,8 @@ const isTyping = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName));
 
 export function App() {
-  const history = useHistory<Project>(loadAutosave);
+  const [autosaved] = useState(loadAutosave);
+  const history = useHistory<Project>(() => autosaved.project);
   const project = history.state;
   const setProject = history.set;
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -45,7 +47,7 @@ export function App() {
   const tRef = useRef(t);
   tRef.current = t;
   const [busy, setBusy] = useState(false);
-  const [scaleSource, setScaleSource] = useState<ScaleSource | null>(null);
+  const { scaleSource, markScale } = useScaleSource(project);
   const areaRef = useRef<HTMLDivElement>(null);
   // Ritverktyg (visas med knappen Rita) och lagerlista
   const [drawOpen, setDrawOpen] = useState(false);
@@ -79,8 +81,29 @@ export function App() {
     return () => clearTimeout(t);
   }, [notice]);
 
+  // Autosparning som inte gick att läsa: försök rädda den (äldre bildformat), annars säg till
+  const rejected = useRef(autosaved.rejected);
+  useEffect(() => {
+    if (!autosaved.rejected) return;
+    let alive = true;
+    void (async () => {
+      try {
+        const p = normalizeProject(await convertOldBackground(JSON.parse(autosaved.rejected!)));
+        if (alive) setProject((cur) => (cur.background ? cur : p));
+      } catch {
+        if (alive) setError(tRef.current.msg.autosaveRejected);
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [autosaved, setProject]);
+
   // Autospara (debounce)
   useEffect(() => {
+    // Skriv inte över en oläsbar autosparning med ett tomt projekt
+    if (rejected.current && !project.background) return;
+    rejected.current = null;
     const t = setTimeout(() => setAutosaveOk(saveAutosave(project)), 500);
     return () => clearTimeout(t);
   }, [project]);
@@ -103,7 +126,7 @@ export function App() {
           if (!confirm(t.msg.replaceBackground)) return;
         }
         setProject((p) => ({ ...p, background, scale, splits: [], elements: [] }));
-        setScaleSource(source);
+        markScale(background, scale, source);
         // Avläst ur bilden: kom ihåg som bästa gissning nästa gång bilden inte avslöjar skalningen
         if (!isGuess(source)) saveLastScale(scale);
         setSelection(null);
@@ -112,7 +135,7 @@ export function App() {
         setError(t.msg.readImageFailed);
       }
     },
-    [project.background, project.splits.length, project.elements.length, fitZoom, t],
+    [project.background, project.splits.length, project.elements.length, fitZoom, markScale, t],
   );
 
   // Ctrl+V – klistra in skärmdump
@@ -194,6 +217,11 @@ export function App() {
 
   const onInsertSplit = (imageY: number) => {
     if (isBlankBg(project.background)) {
+      if (project.background.height >= MAX_CANVAS) {
+        setError(t.msg.canvasMax(MAX_CANVAS));
+        setTool('select');
+        return;
+      }
       // Tom canvas: inget att klippa isär – skjut ned allt under linjen och gör canvasen högre
       setProject((p) => insertBlankSpace(p, imageY, DEFAULT_GAP));
       setTool('select');
@@ -208,7 +236,6 @@ export function App() {
 
   const startBlank = (o: BlankOptions) => {
     setProject({ ...emptyProject(), scale: o.scale, background: { kind: 'blank', width: o.width, height: o.height, color: o.color } });
-    setScaleSource('manual');
     saveLastScale(o.scale);
     setSelection(null);
     setZoom(fitZoom(o.width));
@@ -221,7 +248,7 @@ export function App() {
       const sz = (v: number) => Math.max(4, Math.round((v * k) / 4) * 4);
       return { ...p, scale, elements: p.elements.map((e) => ({ ...e, w: sz(e.w), h: sz(e.h) })) };
     });
-    setScaleSource('manual');
+    if (project.background) markScale(project.background, scale, 'manual');
     saveLastScale(scale);
   };
 
@@ -281,11 +308,10 @@ export function App() {
         setError(t.msg.fileTooLarge);
         return;
       }
-      const p = normalizeProject(JSON.parse(await f.text()));
+      const p = normalizeProject(await convertOldBackground(JSON.parse(await f.text())));
       if (project.background && !confirm(t.msg.openProjectConfirm)) return;
       setProject(p);
       setSelection(null);
-      setScaleSource(null);
       setZoom(fitZoom(p.background?.width));
     } catch (e) {
       setError(e instanceof NotProjectError ? t.msg.notProject : t.msg.readProjectFailed);
@@ -437,7 +463,7 @@ export function App() {
             scale={project.scale}
             source={scaleSource}
             onConfirm={() => {
-              setScaleSource('manual');
+              markScale(project.background!, project.scale, 'manual');
               saveLastScale(project.scale);
             }}
           />

@@ -134,6 +134,8 @@ export const en: Dict = {
     notProject: 'The file is not a D365 Mockup project',
     readProjectFailed: 'Could not read the project file',
     fileTooLarge: 'The file is too large to be a D365 Mockup project.',
+    autosaveRejected: 'The autosaved mockup could not be read. It is kept until you start a new one.',
+    canvasMax: (h: number) => `The canvas is already at the maximum height of ${h} px, so no more space can be inserted.`,
     newConfirm: 'Start over? Everything in the current mockup is removed.',
   },
   draw: {
