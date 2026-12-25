@@ -60,7 +60,7 @@ export function LangPicker() {
         onClick={() => setOpen((o) => !o)}
       >
         <Flag lang={lang} />
-        <span>{t.langName}</span>
+        <span className="lang-name">{t.langName}</span>
         <svg className="chev" viewBox="0 0 16 16" width="10" height="10" aria-hidden>
           <path d="M3.5 6 8 10.5 12.5 6" fill="none" stroke="currentColor" strokeWidth="1.6" />
         </svg>
