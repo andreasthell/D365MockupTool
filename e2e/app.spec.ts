@@ -15,7 +15,7 @@ for (const locale of ['sv-SE', 'en-US']) {
     test('ryms på en rad från 1280 px', async ({ page }) => {
       await openProject(page, project());
       await expect(page.getByTestId('stage')).toBeVisible();
-      for (const width of [1280, 1339, 1340, 1366, 1399, 1400, 1440, 1519, 1520, 1600, 1679, 1680, 1920]) {
+      for (const width of [1280, 1365, 1366, 1449, 1450, 1569, 1570, 1739, 1740, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         const bar = await page.locator('.toolbar').evaluate((e) => ({
           overflow: e.scrollWidth - e.clientWidth,

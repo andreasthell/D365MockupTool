@@ -249,10 +249,11 @@ body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
 .error-page button.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; }
 
 /* Verktygsfältet är alltid en rad. När det blir trångt krymper det stegvis: luft och språknamn → rubrik → texten på
-   Rita och Lager → texten på Infoga glapp (namnen finns kvar som tooltip). Bryts en gräns: se testet i e2e/app.spec.ts. */
+   Rita och Lager → texten på Infoga glapp (namnen finns kvar som tooltip). Gränserna har
+   marginal för breda systemtypsnitt; e2e/app.spec.ts kontrollerar dem. */
 .toolbar > * { flex: none; white-space: nowrap; }
 .toolbar .spacer { flex: 1 1 0; }
-@media (max-width: 1679px) {
+@media (max-width: 1739px) {
   .toolbar { gap: 4px; padding: 0 8px; }
   .toolbar button { padding: 4px 7px; }
   .toolbar .sep { margin: 0 2px; }
@@ -260,12 +261,12 @@ body.palette-dragging, body.palette-dragging * { cursor: grabbing !important; }
   .toolbar .zoom-label { min-width: 42px; }
   .toolbar .lang-name { display: none; }
 }
-@media (max-width: 1519px) {
+@media (max-width: 1569px) {
   .toolbar h1 { display: none; }
 }
-@media (max-width: 1399px) {
+@media (max-width: 1449px) {
   .toolbar .tb-text:not(.main) { display: none; }
 }
-@media (max-width: 1339px) {
+@media (max-width: 1365px) {
   .toolbar .tb-text { display: none; }
 }
