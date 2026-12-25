@@ -73,8 +73,9 @@ export function Toolbar(p: Props) {
         disabled={!p.hasImage}
         onClick={() => p.setTool(p.tool === 'split' ? 'select' : 'split')}
         title={t.insertGapTitle}
+        aria-label={t.insertGap}
       >
-        ⇕ {t.insertGap}
+        ⇕<span className="tb-text main"> {t.insertGap}</span>
       </button>
       <label className="tb-check" title={t.marksTitle}>
         <input type="checkbox" data-testid="show-marks" checked={p.showMarks} onChange={(e) => p.onShowMarks(e.target.checked)} />
@@ -86,8 +87,9 @@ export function Toolbar(p: Props) {
         data-testid="toggle-draw"
         onClick={p.onToggleDraw}
         title={tt.draw.buttonTitle}
+        aria-label={tt.draw.button}
       >
-        ✎ {tt.draw.button}
+        ✎<span className="tb-text"> {tt.draw.button}</span>
       </button>
       <button
         className={p.layersOpen ? 'active' : ''}
@@ -95,8 +97,9 @@ export function Toolbar(p: Props) {
         data-testid="toggle-layers"
         onClick={p.onToggleLayers}
         title={tt.layers.buttonTitle}
+        aria-label={tt.layers.button}
       >
-        ☰ {tt.layers.button}
+        ☰<span className="tb-text"> {tt.layers.button}</span>
       </button>
       <span className="sep" />
       <ToolbarScale scale={p.scale} source={p.scaleSource} disabled={!p.hasImage} onScale={p.onScale} />

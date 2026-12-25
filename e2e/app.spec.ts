@@ -9,6 +9,25 @@ test('språk: engelska som standard, byte till svenska sparas', async ({ page })
   await expect(page.getByRole('button', { name: 'Exportera PNG' })).toBeVisible();
 });
 
+for (const locale of ['sv-SE', 'en-US']) {
+  test.describe(`verktygsfältet på ${locale}`, () => {
+    test.use({ locale });
+    test('ryms på en rad från 1280 px', async ({ page }) => {
+      await openProject(page, project());
+      await expect(page.getByTestId('stage')).toBeVisible();
+      for (const width of [1280, 1339, 1340, 1366, 1399, 1400, 1440, 1519, 1520, 1600, 1679, 1680, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        const bar = await page.locator('.toolbar').evaluate((e) => ({
+          overflow: e.scrollWidth - e.clientWidth,
+          tallest: Math.max(...[...e.children].map((c) => (c as HTMLElement).offsetHeight)),
+        }));
+        expect(bar, `${width} px`).toEqual({ overflow: 0, tallest: expect.any(Number) });
+        expect(bar.tallest, `${width} px`).toBeLessThanOrEqual(44);
+      }
+    });
+  });
+}
+
 test('sidan har en CSP som blockerar externa anrop', async ({ page }) => {
   const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
   expect(csp).toContain("script-src 'self';");
