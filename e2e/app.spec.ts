@@ -15,6 +15,13 @@ test('sidan har en CSP som blockerar externa anrop', async ({ page }) => {
   expect(csp).toContain("connect-src 'self' data: blob:;");
 });
 
+test('licenstexterna följer med sidan', async ({ page }) => {
+  const res = await page.request.get('./licenses.txt');
+  expect(res.ok()).toBe(true);
+  const text = await res.text();
+  for (const s of ['MIT License', 'SIL OPEN FONT LICENSE', 'html-to-image', 'react-dom']) expect(text).toContain(s);
+});
+
 test('demosidan spelar upp filmen', async ({ page }) => {
   await page.goto('./demo/');
   await expect(page.locator('a.try')).toHaveText('Try it yourself');
