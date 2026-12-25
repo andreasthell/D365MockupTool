@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -35,8 +36,22 @@ const csp = (): Plugin => ({
   },
 });
 
+/** Paket som följer med till den publicerade sidan. Deras licenser kräver att texten följer med. */
+const SHIPPED = ['react', 'react-dom', 'scheduler', 'html-to-image', '@fontsource/selawik'];
+
+/** Lägger licenses.txt (appens och de medföljande paketens licenser) bredvid sidan. */
+const licenses = (): Plugin => ({
+  name: 'd365mock-licenses',
+  apply: 'build',
+  generateBundle() {
+    const part = (name: string, file: string) => `${'='.repeat(72)}\n${name}\n${'='.repeat(72)}\n\n${readFileSync(file, 'utf8').trim()}\n`;
+    const source = [part('D365 Mockup Tool', 'LICENSE'), ...SHIPPED.map((p) => part(p, `node_modules/${p}/LICENSE`))].join('\n');
+    this.emitFile({ type: 'asset', fileName: 'licenses.txt', source });
+  },
+});
+
 // base måste matcha repo-namnet för GitHub Pages (https://<user>.github.io/D365MockupTool/)
 export default defineConfig({
-  plugins: [react(), csp()],
+  plugins: [react(), csp(), licenses()],
   base: '/D365MockupTool/',
 });
